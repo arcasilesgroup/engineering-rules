@@ -1,0 +1,78 @@
+# SPDX-FileCopyrightText: 2026 Arcasiles Group
+# SPDX-License-Identifier: Apache-2.0
+#
+# Every standard, law or tool a rule may cite. A rule's `source` starts with one of
+# these `cite` strings, so a citation always carries the version it was read at.
+
+- cite: WCAG 2.2
+  version: "2.2"
+  title: Web Content Accessibility Guidelines
+  url: https://www.w3.org/TR/WCAG22/
+- cite: EN 301 549 V3.2.1
+  version: V3.2.1
+  title: Accessibility requirements for ICT products and services
+  url: https://www.etsi.org/deliver/etsi_en/301500_301599/301549/03.02.01_60/en_301549v030201p.pdf
+- cite: EN 301 549 V4.1.1
+  version: V4.1.1
+  title: Accessibility requirements for ICT products and services
+  url: https://www.etsi.org/deliver/etsi_en/301500_301599/301549/04.01.01_60/en_301549v040101p.pdf
+- cite: axe-core 4.14.1
+  version: 4.14.1
+  title: Accessibility rules that markup can decide
+  url: https://github.com/dequelabs/axe-core/blob/v4.14.1/doc/rule-descriptions.md
+- cite: Design Tokens Format 2025.10
+  version: "2025.10"
+  title: Design Tokens Community Group format module
+  url: https://www.designtokens.org/tr/2025.10/format/
+- cite: OWASP ASVS 5.0.0
+  version: 5.0.0
+  title: Application Security Verification Standard
+  url: https://github.com/OWASP/ASVS/tree/v5.0.0/5.0
+- cite: OWASP Top 10 for LLM Applications 2025
+  version: "2025"
+  title: Risks of applications built on large language models
+  url: https://genai.owasp.org/llm-top-10/
+- cite: NIST SSDF 1.1
+  version: "1.1"
+  title: Secure Software Development Framework, SP 800-218
+  url: https://csrc.nist.gov/pubs/sp/800/218/final
+- cite: NIST IR 8547 (2026)
+  version: "2026"
+  title: Transition to Post-Quantum Cryptography Standards
+  url: https://csrc.nist.gov/pubs/ir/8547/final
+- cite: SLSA 1.2
+  version: "1.2"
+  title: Supply-chain Levels for Software Artifacts
+  url: https://slsa.dev/spec/v1.2/
+- cite: CycloneDX 1.6
+  version: "1.6"
+  title: Bill of materials standard
+  url: https://cyclonedx.org/docs/1.6/json/
+- cite: OpenAPI 3.1.0
+  version: 3.1.0
+  title: OpenAPI Specification
+  url: https://spec.openapis.org/oas/v3.1.0.html
+- cite: RFC 9116
+  version: "9116"
+  title: A File Format to Aid in Security Vulnerability Disclosure
+  url: https://www.rfc-editor.org/rfc/rfc9116
+- cite: Regulation (EU) 2016/679
+  version: 2016/679
+  title: General Data Protection Regulation
+  url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- cite: Regulation (EU) 2024/1689
+  version: 2024/1689
+  title: Artificial Intelligence Act
+  url: https://eur-lex.europa.eu/eli/reg/2024/1689/oj
+- cite: Regulation (EU) 2024/2847
+  version: 2024/2847
+  title: Cyber Resilience Act
+  url: https://eur-lex.europa.eu/eli/reg/2024/2847/oj
+- cite: Delegated Regulation (EU) 2024/1774
+  version: 2024/1774
+  title: DORA technical standards on ICT risk management
+  url: https://eur-lex.europa.eu/eli/reg_del/2024/1774/oj
+- cite: Directive (EU) 2024/2853
+  version: 2024/2853
+  title: Product Liability Directive
+  url: https://eur-lex.europa.eu/eli/dir/2024/2853/oj

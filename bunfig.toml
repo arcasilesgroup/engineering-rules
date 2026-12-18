@@ -1,0 +1,7 @@
+[install]
+exact = true
+# A new version waits a week before it is adopted: a compromised release is usually
+# withdrawn within days. The two first-party command lines are exempt, because a rule may
+# name a command on the day it ships.
+minimumReleaseAge = 604800
+minimumReleaseAgeExcludes = ["ai-engineering", "@arcasiles/web-quality"]

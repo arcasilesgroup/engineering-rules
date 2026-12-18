@@ -1,0 +1,60 @@
+{
+  "name": "@arcasiles/engineering-rules",
+  "version": "1.0.0",
+  "description": "The Arcasiles Engineering Rules as data: each rule with its source, its level and the command that checks it",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "type": "module",
+  "homepage": "https://github.com/arcasilesgroup/engineering-rules#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arcasilesgroup/engineering-rules.git"
+  },
+  "bugs": {
+    "url": "https://github.com/arcasilesgroup/engineering-rules/issues"
+  },
+  "keywords": [
+    "engineering-rules",
+    "accessibility",
+    "wcag",
+    "compliance",
+    "security",
+    "quality"
+  ],
+  "packageManager": "bun@1.4.5",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./dist/engineering-rules.json"
+    },
+    "./schema": "./schema/rules.schema.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "index.d.ts",
+    "schema",
+    "LICENSE-TEXT",
+    "CHANGELOG.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@arcasiles/web-quality": "1.1.0",
+    "@types/bun": "1.4.5",
+    "ai-engineering": "5.1.0",
+    "ajv": "8.20.0",
+    "axe-core": "4.14.1",
+    "oxlint": "1.97.0",
+    "typescript": "5.9.3"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "changelog": "bun scripts/build.ts --changelog",
+    "prepack": "bun run build",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings scripts tests index.d.ts",
+    "check": "bun run typecheck && bun run lint && bun run build && bun test"
+  }
+}

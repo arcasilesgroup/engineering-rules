@@ -1,0 +1,1010 @@
+# SPDX-FileCopyrightText: 2026 Arcasiles Group
+# SPDX-License-Identifier: Apache-2.0 AND CC-BY-4.0
+#
+# The data of each rule is Apache-2.0 (LICENSE). The rule text, which is the `statement`,
+# `fixes-by-itself` and `unchecked-because` fields, is CC-BY-4.0 (LICENSE-TEXT).
+#
+# One record per rule; the id is also the id of the check. README.md explains each field.
+# A source is cited by clause and version and never quoted: the statement is our own wording.
+
+# platform.* — what the orchestrator may never do.
+
+- id: platform.never-write-to-a-project
+  statement: The orchestrator changes a project only through a worker's isolated copy and a pull request.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: two writers in one checkout lose work"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: platform.merge-only-with-a-person
+  statement: A change is merged on a person's word, given for that change or as a standing approval.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: the person answers for what reaches the main branch"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: platform.never-delete-unlanded-work
+  statement: A working copy whose changes have not been merged is never deleted.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: deleted work that was never merged cannot be recovered"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: platform.workers-never-address-the-person
+  statement: Workers report to the orchestrator, and only the orchestrator writes to the person.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: one voice keeps decisions in one place"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: platform.report-results-as-they-are
+  statement: A failed, skipped or empty check is reported as what it is and never as a pass.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a false pass hides the defect it was meant to find"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+# voice.* — how the orchestrator writes to a person.
+
+- id: voice.outcome-first
+  statement: The first line of a message says what finished, what is waiting or what stopped.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a reader who stops after one line still knows the result"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: voice.one-decision
+  statement: A message asks for one decision at most and ends with the exact replies it accepts.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: two questions in one message get one answer"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: voice.full-links
+  statement: A message that mentions a pull request carries its full https address.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a bare number cannot be opened from a phone"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: voice.max-eight-lines
+  statement: A message has eight lines at most; the detail lives behind its link.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a long message is skimmed and its decision is missed"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: voice.no-banned-words
+  statement: A message has no emoji, no praise, no filler and no internal vocabulary.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: internal words make the reader translate before deciding"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  fixes-by-itself: null
+  owner: platform
+
+# integrity.* — nobody switches a check off to get past it.
+
+- id: integrity.no-hook-bypass
+  statement: No git hook and no check is skipped, by a flag, an environment variable or a moved hooks path.
+  level: blocking
+  since: 1.0.0
+  source:
+    - "house rule: a skipped check proves nothing about the change"
+  applies-when: always
+  checked-by: ai-eng chain PreToolUse
+  fixes-by-itself: null
+  owner: security
+
+- id: integrity.no-suppression
+  statement: A linter or type checker finding is fixed, not silenced with a comment or a setting.
+  level: blocking
+  since: 1.0.0
+  source:
+    - "house rule: a silenced finding is a defect nobody will see again"
+  applies-when: always
+  checked-by: ai-eng chain PreToolUse
+  fixes-by-itself: null
+  owner: security
+
+# secrets.* and security.* — credentials and application security.
+
+- id: secrets.none-in-files
+  statement: No password, key or token is stored in a file of the repository.
+  level: blocking
+  since: 1.0.0
+  source:
+    - OWASP ASVS 5.0.0 requirement 13.3.1
+  applies-when: always
+  checked-by: ai-eng git pre-commit
+  fixes-by-itself: moves the value to an environment variable and stages the file again
+  owner: security
+
+- id: security.secrets
+  statement: Credentials and personal data stay out of logs, test fixtures and prompts as well as source files.
+  level: advisory
+  since: 1.0.0
+  source:
+    - OWASP ASVS 5.0.0 requirement 16.2.5
+    - Regulation (EU) 2016/679 Article 32
+  applies-when: always
+  checked-by: null
+  unchecked-because: No published command reads logger calls and fixtures yet; secrets.none-in-files covers committed secrets.
+  fixes-by-itself: redacts the logger call and removes the personal data from the fixture
+  owner: security
+
+# privacy.* — personal data in the repository and in the product.
+
+- id: privacy.no-machine-paths
+  statement: No file names a home folder or another path that exists on one machine only.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a home folder path reveals a person's name and breaks elsewhere"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The path scan over the diff is not in a published release of ai-eng.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.no-personal-data-in-files
+  statement: No real email address, bank account or phone number is written in a file outside the allowed test domains.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(c)
+  applies-when: always
+  checked-by: null
+  unchecked-because: The pattern scan is planned; names, addresses and screenshots stay with the reviewer.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.data-changes
+  statement: A change to stored, logged or tracked personal data updates the data inventory in the same pull request.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2016/679 Article 25
+    - Regulation (EU) 2016/679 Article 30
+    - Regulation (EU) 2016/679 Article 35
+  applies-when: always
+  checked-by: null
+  unchecked-because: The schema, logger and analytics diff detector is planned.
+  fixes-by-itself: updates the inventory and drafts the impact-assessment checklist when one is needed
+  owner: privacy
+
+# build.* and architecture.* — the compiler and the layers decide.
+
+- id: build.warnings-as-errors
+  statement: The build fails on a compiler, linter or type checker warning.
+  level: advisory
+  since: 1.0.0
+  source:
+    - NIST SSDF 1.1 practice PW.6.2
+  applies-when: always
+  checked-by: null
+  unchecked-because: The stack's own build command checks it; ai-eng does not run that build yet.
+  fixes-by-itself: null
+  owner: quality
+
+- id: build.settings-protected
+  statement: An agent does not weaken a compiler, linter or build setting.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a weaker setting lets every later defect through"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The agent guard refuses suppression comments today and does not yet judge build settings.
+  fixes-by-itself: null
+  owner: quality
+
+- id: architecture.dependency-rules
+  statement: Code depends only on the layers its project declares it may depend on.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: an undeclared dependency turns two layers into one"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The stack's architecture test checks it where one exists; no shared command runs it yet.
+  fixes-by-itself: null
+  owner: architecture
+
+# quality.* — tests and static analysis.
+
+- id: quality.tests
+  statement: The tests pass, changed lines are covered to the project's floor and no assertion is weakened.
+  level: advisory
+  since: 1.0.0
+  source:
+    - NIST SSDF 1.1 practice PW.8.2
+  applies-when: always
+  checked-by: null
+  unchecked-because: The project's own test command checks it; ai-eng does not judge the result yet.
+  fixes-by-itself: writes the missing test and names the weakened assertion
+  owner: quality
+
+- id: quality.static-analysis
+  statement: Static analysis of the source reports no error.
+  level: advisory
+  since: 1.0.0
+  source:
+    - NIST SSDF 1.1 practice PW.7.2
+  applies-when: always
+  checked-by: null
+  unchecked-because: Opengrep is the planned tool and no published ai-eng command runs it.
+  fixes-by-itself: drafts a patch and a regression test for the finding
+  owner: security
+
+- id: quality.test-first
+  statement: A change to tested source code adds or changes a test.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a test written first proves the change does what was asked"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The diff check is planned; whether the test is a good one stays with the reviewer.
+  fixes-by-itself: null
+  owner: quality
+
+# style.* — readable code, one rule per line a linter can decide.
+
+- id: style.no-generic-names
+  statement: A name says what the value is for; placeholders such as data, temp and helper are refused.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a generic name makes the reader open the definition"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Each stack's linter takes a name deny-list; the shared configuration is planned.
+  fixes-by-itself: null
+  owner: quality
+
+- id: style.boolean-prefix
+  statement: A boolean starts with is, has, can or should, and a limit starts with min or max.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: the prefix tells a reader the type without the declaration"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The typescript-eslint naming rule covers TypeScript only and is planned; other stacks go to review.
+  fixes-by-itself: null
+  owner: quality
+
+- id: style.positive-conditions
+  statement: A condition with two branches tests the positive case.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a negated test is read twice"
+  applies-when: always
+  checked-by: null
+  unchecked-because: ESLint, Biome and ruff have a rule for it and the configuration is planned; other stacks go to review.
+  fixes-by-itself: null
+  owner: quality
+
+- id: style.max-nesting
+  statement: Control flow stays flat, with early returns in place of nested blocks.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: each nested level is one more thing to remember"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Each stack's linter has a depth or complexity rule; the shared configuration is planned.
+  fixes-by-itself: null
+  owner: quality
+
+- id: style.function-size
+  statement: A function is short enough to do one job.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a long function hides a second job"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Linters count lines, which is a proxy; the configuration is planned and the job itself is judged in review.
+  fixes-by-itself: null
+  owner: quality
+
+- id: style.no-dead-code
+  statement: Code, exports and dependencies that nothing uses are removed.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: unused code is still read, tested and patched"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The tool for each stack is still being chosen.
+  fixes-by-itself: null
+  owner: quality
+
+- id: style.no-duplication
+  statement: The same logic is written once.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a fix made in one copy leaves the other broken"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The clone detector for each stack is still being chosen; duplicated intent goes to review.
+  fixes-by-itself: null
+  owner: quality
+
+# supply-chain.* and release.* — what we build on, and what we ship.
+
+- id: supply-chain.dependencies
+  statement: No dependency has a known high or critical vulnerability without a recorded reason it does not apply.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/2847 Annex I Part I point 2(a)
+    - OWASP ASVS 5.0.0 requirement 15.2.1
+    - NIST SSDF 1.1 practice PW.4.4
+  applies-when: always
+  checked-by: null
+  unchecked-because: OSV-Scanner is the planned tool and no published ai-eng command runs it.
+  fixes-by-itself: opens the smallest version bump or drafts the exploitability statement
+  owner: security
+
+- id: supply-chain.ci-hardening
+  statement: Workflows pin each action to a commit, ask for the fewest permissions and pass the workflow linters.
+  level: advisory
+  since: 1.0.0
+  source:
+    - NIST SSDF 1.1 practice PO.3.2
+  applies-when: ci.github-actions
+  checked-by: null
+  unchecked-because: actionlint and zizmor are the planned tools and no published ai-eng command runs them.
+  fixes-by-itself: pins the actions and trims the permissions
+  owner: security
+
+- id: release.sbom-provenance
+  statement: A release ships a bill of materials and a signed statement of how it was built.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/2847 Annex I Part II point 1
+    - SLSA 1.2 Build L2
+    - NIST SSDF 1.1 practice PS.3.2
+  applies-when: always
+  checked-by: null
+  unchecked-because: The release workflow of each project produces it; no shared command verifies it yet.
+  fixes-by-itself: generates the bill of materials and the attestation during the release
+  owner: security
+
+- id: release.vulnerability-disclosure
+  statement: A project says how to report a vulnerability and which versions still receive fixes.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/2847 Annex I Part II point 5
+    - RFC 9116 section 2.5
+    - NIST SSDF 1.1 practice RV.1.3
+  applies-when: always
+  checked-by: null
+  unchecked-because: The file check is planned for ai-eng check run.
+  fixes-by-itself: drafts SECURITY.md and security.txt
+  owner: security
+
+- id: release.evidence-pack
+  statement: A release keeps its commits, approvals, check results and bill of materials in one signed archive.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Directive (EU) 2024/2853 Article 9
+    - Directive (EU) 2024/2853 Article 10
+  applies-when: always
+  checked-by: null
+  unchecked-because: The ai-eng evidence command is planned.
+  fixes-by-itself: collects the records into the archive
+  owner: release
+
+# pqc.* — cryptography that outlives a quantum computer.
+
+- id: pqc.crypto-hygiene
+  statement: Code uses no broken cipher or hash and pins no curve that switches hybrid key exchange off.
+  level: advisory
+  since: 1.0.0
+  source:
+    - OWASP ASVS 5.0.0 requirement 11.3.2
+    - OWASP ASVS 5.0.0 requirement 11.4.1
+    - NIST IR 8547 (2026) section 4.1
+  applies-when: always
+  checked-by: null
+  unchecked-because: The Opengrep rule pack is proven and no published ai-eng command runs it.
+  fixes-by-itself: replaces the cipher or hash default and removes the curve pin
+  owner: security
+
+- id: pqc.cbom
+  statement: A project lists the cryptography it uses, and none of it is classified as broken.
+  level: advisory
+  since: 1.0.0
+  source:
+    - OWASP ASVS 5.0.0 requirement 11.1.2
+    - CycloneDX 1.6 component type cryptographic-asset
+  applies-when: always
+  checked-by: null
+  unchecked-because: cdxgen is the planned tool and no published ai-eng command runs it.
+  fixes-by-itself: drafts the cryptography inventory
+  owner: security
+
+- id: pqc.hybrid-tls
+  statement: A declared endpoint negotiates TLS 1.3 with a hybrid post-quantum key exchange.
+  level: advisory
+  since: 1.0.0
+  source:
+    - NIST IR 8547 (2026) section 3.2.1
+  applies-when: project.has-server
+  checked-by: null
+  unchecked-because: The TLS probe is measured and not yet a command of ai-eng.
+  fixes-by-itself: opens an issue with the exact server setting
+  owner: security
+
+- id: pqc.regulatory-profile
+  statement: A regulated release matches its cryptography list against the post-quantum profile it declares.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Delegated Regulation (EU) 2024/1774 Article 6
+    - Delegated Regulation (EU) 2024/1774 Article 7
+  applies-when: always
+  checked-by: null
+  unchecked-because: The policy run is planned for the regulated profile, which no detector fact names yet.
+  fixes-by-itself: drafts the post-quantum annex of the release
+  owner: security
+
+# api.*, data.* and infra.* — services, storage and what they run on.
+
+- id: api.openapi-lint
+  statement: Each HTTP interface is described by an OpenAPI document that passes its linter.
+  level: advisory
+  since: 1.0.0
+  source:
+    - OpenAPI 3.1.0 section 4.8.1
+  applies-when: project.has-api
+  checked-by: null
+  unchecked-because: Spectral is the planned tool and no published ai-eng command runs it.
+  fixes-by-itself: null
+  owner: architecture
+
+- id: api.contract-tests
+  statement: A test proves the running service answers as its OpenAPI document says.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a description nobody tests stops matching the service"
+  applies-when: project.has-api
+  checked-by: null
+  unchecked-because: The contract-test runner is planned.
+  fixes-by-itself: null
+  owner: architecture
+
+- id: api.authorisation-tests
+  statement: A new endpoint comes with a test that a caller without the right permission is refused.
+  level: advisory
+  since: 1.0.0
+  source:
+    - OWASP ASVS 5.0.0 requirement 8.2.2
+    - OWASP ASVS 5.0.0 requirement 8.3.1
+  applies-when: project.has-api
+  checked-by: null
+  unchecked-because: The check that pairs a new endpoint with its test is planned.
+  fixes-by-itself: null
+  owner: security
+
+- id: data.migration-safety
+  statement: A database migration does not lock or drop what the running version still uses.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: an unsafe migration stops the service while it deploys"
+  applies-when: project.has-database
+  checked-by: null
+  unchecked-because: squawk is the planned tool for Postgres and no published ai-eng command runs it.
+  fixes-by-itself: null
+  owner: architecture
+
+- id: data.schema-changes
+  statement: A change to a database schema is detected and shown in the pull request.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2016/679 Article 25
+  applies-when: project.has-database
+  checked-by: null
+  unchecked-because: The schema-change detector is planned.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: infra.code-checks
+  statement: Infrastructure code is formatted, valid and free of the misconfigurations its standard tool knows.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: the standard tool's pinned rule set is the baseline for each kind"
+  applies-when: project.has-infrastructure
+  checked-by: null
+  unchecked-because: One tool per kind is planned and no published ai-eng command runs them.
+  fixes-by-itself: applies the formatter and the secure default
+  owner: architecture
+
+- id: infra.container-checks
+  statement: A container file passes its linter and its misconfiguration scan.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: the standard tool's pinned rule set is the baseline for each kind"
+  applies-when: project.has-containers
+  checked-by: null
+  unchecked-because: hadolint and the Trivy configuration scan are planned and no published ai-eng command runs them.
+  fixes-by-itself: applies the secure default
+  owner: architecture
+
+# docs.* — documentation that cannot drift from the code.
+
+- id: docs.generated-reference
+  statement: Reference documentation is generated from the code it describes.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a hand-written reference is wrong after the next change"
+  applies-when: project.has-docs
+  checked-by: null
+  unchecked-because: The generator comparison is planned.
+  fixes-by-itself: regenerates the reference
+  owner: docs
+
+- id: docs.markdown-lint
+  statement: Markdown files pass the project's Markdown linter.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: broken markup reaches the reader as broken text"
+  applies-when: project.has-docs
+  checked-by: null
+  unchecked-because: The linter is planned and no published ai-eng command runs it.
+  fixes-by-itself: null
+  owner: docs
+
+- id: docs.links
+  statement: Every link in the documentation resolves.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a dead link ends the reader's task"
+  applies-when: project.has-docs
+  checked-by: null
+  unchecked-because: lychee is the planned tool and no published ai-eng command runs it.
+  fixes-by-itself: null
+  owner: docs
+
+- id: docs.decision-records
+  statement: A pull request that makes an architecture decision records it and the reason.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a decision without its reason is argued again"
+  applies-when: project.has-docs
+  checked-by: null
+  unchecked-because: The commit hook asks for a record on large commits only; the check per decision is planned.
+  fixes-by-itself: null
+  owner: architecture
+
+- id: docs.readme-and-runbook
+  statement: Anything that is deployed has a README and a runbook.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: the person on call may never have seen the service"
+  applies-when: project.has-docs
+  checked-by: null
+  unchecked-because: The presence check is planned.
+  fixes-by-itself: null
+  owner: docs
+
+# web.* — accessibility, design tokens and layout, measured in a real browser.
+
+- id: web.contrast-minimum
+  statement: Text and images of text have a contrast ratio of at least 4.5:1 (3:1 for large text).
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 1.4.3
+    - EN 301 549 V3.2.1 clause 9.1.4.3
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks contrast
+  fixes-by-itself: proposes the nearest declared token that passes
+  owner: accessibility
+  axe-rules: [color-contrast]
+
+- id: web.reflow
+  statement: A page 320 pixels wide shows its content without sideways scrolling.
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 1.4.10
+    - EN 301 549 V3.2.1 clause 9.1.4.10
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks reflow
+  fixes-by-itself: null
+  owner: accessibility
+
+- id: web.text-spacing
+  statement: A reader can widen the spacing of lines, words and letters without losing text.
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 1.4.12
+    - EN 301 549 V3.2.1 clause 9.1.4.12
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks reflow
+  fixes-by-itself: null
+  owner: accessibility
+
+- id: web.target-size-minimum
+  statement: A control measures 24 by 24 pixels or more, or has that much room around it.
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 2.5.8
+    - EN 301 549 V4.1.1 clause 9.2.5.8
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks touch-target axe
+  fixes-by-itself: proposes the missing padding
+  owner: accessibility
+  axe-rules: [target-size]
+  ahead-of-legal-baseline: true
+
+- id: web.text-alternatives
+  statement: An image that carries meaning has a text alternative, and a decorative one is hidden from assistive technology.
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 1.1.1
+    - EN 301 549 V3.2.1 clause 9.1.1.1
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks axe
+  fixes-by-itself: null
+  owner: accessibility
+  axe-rules: [image-alt, svg-img-alt, role-img-alt, object-alt]
+
+- id: web.accessible-name
+  statement: Every control tells assistive technology its name and what it is.
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 4.1.2
+    - EN 301 549 V3.2.1 clause 9.4.1.2
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks axe
+  fixes-by-itself: null
+  owner: accessibility
+  axe-rules: [button-name, link-name, label, select-name, aria-command-name, aria-input-field-name, aria-toggle-field-name]
+
+- id: web.page-language
+  statement: Each page declares the language it is written in.
+  level: blocking
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 3.1.1
+    - EN 301 549 V3.2.1 clause 9.3.1.1
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks axe
+  fixes-by-itself: null
+  owner: accessibility
+  axe-rules: [html-has-lang, html-lang-valid]
+
+- id: web.accessibility-rendered
+  statement: The rendered page has no violation of an axe-core rule for level A or AA, at any measured width.
+  level: blocking
+  since: 1.0.0
+  source:
+    - axe-core 4.14.1 tags wcag2a, wcag2aa, wcag21a, wcag21aa and wcag22aa
+    - WCAG 2.2 conformance requirement 5.2.1
+    - EN 301 549 V3.2.1 clause 9.6
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks axe
+  fixes-by-itself: drafts the change for a person to confirm
+  owner: accessibility
+
+- id: web.focus-visible
+  statement: A person who uses the keyboard can see which control has the focus.
+  level: advisory
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 2.4.7
+    - EN 301 549 V3.2.1 clause 9.2.4.7
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: web-quality does not move the keyboard focus yet; a person checks it.
+  fixes-by-itself: null
+  owner: accessibility
+
+- id: web.reduced-motion
+  statement: Animation stops or softens when the reader's system asks for reduced motion.
+  level: advisory
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 2.3.3
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: web-quality does not compare the page under reduced motion yet; a person checks it.
+  fixes-by-itself: null
+  owner: accessibility
+
+- id: web.landmarks
+  statement: A page marks its main regions and has one top-level heading.
+  level: advisory
+  since: 1.0.0
+  source:
+    - WCAG 2.2 SC 1.3.1
+    - axe-core 4.14.1 rules landmark-one-main and page-has-heading-one
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: axe-core files these under best practice, a tag web-quality does not run.
+  fixes-by-itself: null
+  owner: accessibility
+  axe-rules: [landmark-one-main, page-has-heading-one]
+
+- id: web.accessibility-lint
+  statement: Markup passes the accessibility linter of its framework.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a defect found in the editor costs less than one found in the browser"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: The linter configuration for each framework is planned.
+  fixes-by-itself: null
+  owner: accessibility
+
+- id: web.accessibility-manual
+  statement: A person checks what no tool can, such as a screen reader journey and the quality of a text alternative.
+  level: advisory
+  since: 1.0.0
+  source:
+    - WCAG 2.2 conformance requirement 5.2.1
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: No command can decide it; a named person records the result.
+  fixes-by-itself: null
+  owner: accessibility
+
+- id: web.accessibility-statement
+  statement: A public site publishes an accessibility statement that a named person signed.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a reader needs to know what works and whom to ask"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: The statement draft is planned; signing it stays with a person.
+  fixes-by-itself: drafts the statement from the measured results
+  owner: accessibility
+
+- id: web.design-tokens-source
+  statement: A colour, size, space or duration in the source comes from the project's design tokens.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Design Tokens Format 2025.10 section on design tokens
+  applies-when: project.has-design-system
+  checked-by: null
+  unchecked-because: The stylelint and ESLint configuration for each framework is planned.
+  fixes-by-itself: replaces an exact match with its token
+  owner: design-system
+
+- id: web.design-tokens-rendered
+  statement: Every colour painted on the page is one the design tokens declare.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Design Tokens Format 2025.10 section on design tokens
+  applies-when: project.has-design-system
+  checked-by: web-quality measure <url> --checks tokens --tokens <file>
+  fixes-by-itself: null
+  owner: design-system
+
+- id: web.layout-stability
+  statement: Content does not move while the page loads.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: content that jumps makes a person press the wrong control"
+  applies-when: project.has-web-ui
+  checked-by: web-quality measure <url> --checks vitals
+  fixes-by-itself: null
+  owner: design-system
+
+# ai.* and agents.* — AI systems in the product, and agents that write the code.
+
+- id: ai.declaration
+  statement: A product with AI features declares its role, its risk class and what it is for.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/1689 Article 6
+    - Regulation (EU) 2024/1689 Annex III
+  applies-when: project.has-ai-features
+  checked-by: null
+  unchecked-because: The declaration file check is planned; the risk class itself is a person's decision.
+  fixes-by-itself: drafts the declaration from the model libraries it finds
+  owner: ai
+
+- id: ai.transparency
+  statement: People are told when they talk to an AI system, and generated media is marked as generated.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/1689 Article 50
+  applies-when: project.has-ai-features
+  checked-by: null
+  unchecked-because: The disclosure test is planned.
+  fixes-by-itself: suggests the missing disclosure
+  owner: ai
+
+- id: ai.evals
+  statement: A change to a prompt, a model or a tool definition runs the evaluation set.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/1689 Article 15
+    - "OWASP Top 10 for LLM Applications 2025 LLM01"
+  applies-when: project.has-ai-features
+  checked-by: null
+  unchecked-because: The evaluation runner is planned.
+  fixes-by-itself: null
+  owner: ai
+
+- id: ai.technical-file
+  statement: A high-risk AI system keeps its technical documentation current with each release.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/1689 Article 11
+    - Regulation (EU) 2024/1689 Annex IV
+  applies-when: project.has-ai-features
+  checked-by: null
+  unchecked-because: The generator is planned and runs only for a system a person classed as high risk.
+  fixes-by-itself: drafts the file from the evaluation results
+  owner: ai
+
+- id: ai.logging
+  statement: A high-risk AI system logs its events, and a person can stop or override it.
+  level: advisory
+  since: 1.0.0
+  source:
+    - Regulation (EU) 2024/1689 Article 12
+    - Regulation (EU) 2024/1689 Article 14
+  applies-when: project.has-ai-features
+  checked-by: null
+  unchecked-because: The logging and override tests are planned.
+  fixes-by-itself: null
+  owner: ai
+
+- id: agents.provenance
+  statement: A commit an agent helped to write names the agent and the model in an Assisted-by trailer.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a reviewer needs to know which model wrote the change"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The commit-msg hook checks the format of the trailer and not yet that it is present.
+  fixes-by-itself: adds the trailer
+  owner: ai
+
+- id: agents.tool-mediation
+  statement: Text an agent did not write never becomes a command, and each tool call is checked against that tool's schema.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "OWASP Top 10 for LLM Applications 2025 LLM01"
+    - "OWASP Top 10 for LLM Applications 2025 LLM06"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  fixes-by-itself: null
+  owner: security
+
+# conformance.* and observability.* — the design held to its own words.
+
+- id: conformance.traceability
+  statement: Each blocking requirement has a test, and each test, changed file and public command belongs to a requirement.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a requirement nobody tests is a wish"
+  applies-when: always
+  checked-by: ai-eng check run conformance.traceability
+  fixes-by-itself: null
+  owner: architecture
+
+- id: conformance.decisions
+  statement: No change contradicts a recorded design decision.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a decision is changed in the open, not by a commit"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The decision check is planned for ai-eng check run.
+  fixes-by-itself: null
+  owner: architecture
+
+- id: conformance.drift
+  statement: The design document and the code describe the same commands, schemas and rules.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a design that disagrees with the code misleads both readers"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The drift check is planned for ai-eng check run.
+  fixes-by-itself: null
+  owner: architecture
+
+- id: observability.gate-telemetry
+  statement: Each pipeline stage emits one span, and each class of check emits one duration metric.
+  level: advisory
+  since: 1.0.0
+  source:
+    - "house rule: a slow or failing gate is found in numbers, not in complaints"
+  applies-when: always
+  checked-by: null
+  unchecked-because: The telemetry check is planned for ai-eng check run.
+  fixes-by-itself: null
+  owner: platform
