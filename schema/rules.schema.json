@@ -1,0 +1,103 @@
+{
+  "$comment": "SPDX-FileCopyrightText: 2026 Arcasiles Group. SPDX-License-Identifier: Apache-2.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/arcasilesgroup/engineering-rules/blob/main/schema/rules.schema.json",
+  "title": "Arcasiles Engineering Rules release",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["license", "name", "version", "sources", "rules"],
+  "properties": {
+    "license": { "$ref": "#/$defs/license" },
+    "name": { "const": "@arcasiles/engineering-rules" },
+    "version": { "$ref": "#/$defs/version" },
+    "sources": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/source" } },
+    "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rule" } }
+  },
+  "$defs": {
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "text": {
+      "description": "One plain sentence in our own words, short enough that a clause of a standard does not fit.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["copyright", "data", "text", "text-fields"],
+      "properties": {
+        "copyright": { "type": "string" },
+        "data": { "const": "Apache-2.0" },
+        "text": { "const": "CC-BY-4.0" },
+        "text-fields": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cite", "version", "title", "url"],
+      "properties": {
+        "cite": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "pattern": "\\d" },
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "pattern": "^https://" }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "statement", "level", "since", "source", "applies-when", "checked-by", "fixes-by-itself", "owner"],
+      "properties": {
+        "id": {
+          "description": "The area and the name. It is also the id of the check, and it never changes.",
+          "type": "string",
+          "pattern": "^(platform|voice|integrity|secrets|security|privacy|build|architecture|quality|style|supply-chain|release|pqc|api|data|infra|docs|web|ai|agents|conformance|observability)\\.[a-z0-9]+(-[a-z0-9]+)*$"
+        },
+        "statement": { "$ref": "#/$defs/text" },
+        "level": { "enum": ["blocking", "advisory"] },
+        "since": { "$ref": "#/$defs/version" },
+        "source": {
+          "description": "A `cite` of the source register followed by the clause, or `house rule: ` and its reason.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "maxLength": 120 }
+        },
+        "applies-when": {
+          "description": "`always`, or a fact that `ai-eng detect` prints.",
+          "type": "string",
+          "pattern": "^(always|(project|language|iac|cloud|forge|ci)\\.[a-z0-9.-]+)$"
+        },
+        "checked-by": {
+          "description": "The published command that checks the rule, or null while none exists.",
+          "type": ["string", "null"],
+          "pattern": "^(ai-eng|web-quality) "
+        },
+        "unchecked-because": { "$ref": "#/$defs/text" },
+        "fixes-by-itself": { "anyOf": [{ "$ref": "#/$defs/text" }, { "type": "null" }] },
+        "owner": { "type": "string", "pattern": "^[a-z]+(-[a-z]+)*$" },
+        "axe-rules": {
+          "description": "The axe-core rules that cover the same ground, at the version in the source register.",
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "ahead-of-legal-baseline": {
+          "description": "Present when the rule asks for more than EN 301 549 V3.2.1, the version the law refers to.",
+          "const": true
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "level": { "const": "blocking" } } },
+          "then": { "properties": { "checked-by": { "type": "string" } } }
+        },
+        {
+          "if": { "properties": { "checked-by": { "type": "null" } } },
+          "then": { "required": ["unchecked-because"] },
+          "else": { "properties": { "unchecked-because": false } }
+        }
+      ]
+    }
+  }
+}

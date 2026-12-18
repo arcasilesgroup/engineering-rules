@@ -1,0 +1,107 @@
+# Arcasiles Engineering Rules
+
+The base rule set of the Arcasiles engineering platform, as data. Each rule says what it asks for,
+where that comes from, when it applies, whether it stops a change, and which command checks it.
+The package holds no code that runs.
+
+## Use it
+
+```ts
+import release from "@arcasiles/engineering-rules" with { type: "json" };
+
+const rule = release.rules.find(({ id }) => id === "web.contrast-minimum");
+```
+
+The same JSON is attached to each GitHub release as `engineering-rules-<version>.json`, for tools
+that do not use npm. Its JSON Schema is `@arcasiles/engineering-rules/schema`.
+
+## What a rule looks like
+
+```yaml
+id: web.contrast-minimum
+statement: Text and images of text have a contrast ratio of at least 4.5:1 (3:1 for large text).
+level: blocking
+since: 1.0.0
+source:
+  - WCAG 2.2 SC 1.4.3
+  - EN 301 549 V3.2.1 clause 9.1.4.3
+applies-when: project.has-web-ui
+checked-by: web-quality measure <url> --checks contrast
+fixes-by-itself: proposes the nearest declared token that passes
+owner: accessibility
+axe-rules: [color-contrast]
+```
+
+| Field | Meaning |
+|---|---|
+| `id` | The area and the name. It is also the id of the check, and it never changes |
+| `statement` | What the rule asks for, in one sentence of our own |
+| `level` | `blocking` stops the change. `advisory` reports and stops nothing |
+| `since` | The version the rule arrived in |
+| `source` | The clause of a standard or law, with its version, or `house rule:` and its reason |
+| `applies-when` | `always`, or a fact that `ai-eng detect` prints |
+| `checked-by` | The published command that checks the rule, or `null` while there is none |
+| `unchecked-because` | Only when `checked-by` is `null`: what is missing, or who judges the rule meanwhile |
+| `fixes-by-itself` | The repair the platform is designed to offer, or `null`. It does not say a release already offers it |
+| `owner` | The discipline that decides changes to the rule |
+| `axe-rules` | The axe-core rules that cover the same ground |
+| `ahead-of-legal-baseline` | `true` when the rule asks for more than EN 301 549 V3.2.1, which maps to WCAG 2.1 |
+
+`<url>` and `<file>` in a command stand for the project's own values.
+
+## Blocking rules have a command
+
+A blocking rule always names a command that exists. The tests ask the published `ai-engineering` and
+`@arcasiles/web-quality` packages for their own help and look each command up there. A rule whose
+check is still planned stays advisory, however important it is, and says so in `unchecked-because`.
+
+## Versions
+
+Versions follow [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html), applied to what turns a build red.
+
+| Change | Version | Why |
+|---|---|---|
+| A new blocking rule, or an advisory rule made blocking | major | It can turn a green project red |
+| A rule removed, or a field removed or renamed | major | Something that reads the rule stops working |
+| A new advisory rule, or a new optional field | minor | It reports and stops nothing |
+| A fix to a rule's command, wording or source | patch | The rule asks for the same thing |
+
+How a rule changes over time:
+
+1. **It starts as advisory** and reports for at least two minor releases. Version 1.0.0 is the one
+   exception: its blocking rules are those a published command could already fail.
+2. **It becomes blocking** when fewer than 5% of its findings are false and at least 80% of its fixes
+   are accepted across our projects. That is a major release with a migration note.
+3. **It is retired** when its source is withdrawn or another rule covers it: marked in a minor
+   release, removed in the next major one.
+
+## Sources
+
+`data/sources.yaml` registers every standard and law a rule may cite, with the version it was read at.
+Rules point at a clause and never copy it. A standard's own text belongs to its publisher, so read it
+there.
+
+## Change a rule
+
+```bash
+bun install
+bun run check      # types, lint, build and tests
+bun run changelog  # prints this version's section for CHANGELOG.md
+```
+
+Edit `data/rules.yaml`. The schema and the tests refuse a record with no source, a source with no
+version, a blocking rule with no real command, and wording that reads like a quoted standard. That
+last test looks for the marks of normative prose, so a reviewer still compares the sentence with its
+source.
+
+To release, change `version` in `package.json`, regenerate the changelog section, merge, and push the
+tag `v<version>`. The release workflow publishes to npm with provenance and attaches the JSON.
+
+## Licence
+
+- **Data**, which is everything except the rule text: [Apache-2.0](LICENSE).
+- **Rule text**, which is the `statement`, `fixes-by-itself` and `unchecked-because` fields:
+  [CC-BY-4.0](LICENSE-TEXT). Credit "Arcasiles Engineering Rules, Arcasiles Group" and link to this
+  repository.
+
+Each data file carries a header that says which licence covers it.

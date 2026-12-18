@@ -1,0 +1,91 @@
+# Changelog
+
+Generated from the rule records with `bun run changelog`. What each kind of change does to the
+version is in the README, under Versions.
+
+## 1.0.0
+
+### New blocking rules (11)
+
+- `integrity.no-hook-bypass`: No git hook and no check is skipped, by a flag, an environment variable or a moved hooks path.
+- `integrity.no-suppression`: A linter or type checker finding is fixed, not silenced with a comment or a setting.
+- `secrets.none-in-files`: No password, key or token is stored in a file of the repository.
+- `web.contrast-minimum`: Text and images of text have a contrast ratio of at least 4.5:1 (3:1 for large text).
+- `web.reflow`: A page 320 pixels wide shows its content without sideways scrolling.
+- `web.text-spacing`: A reader can widen the spacing of lines, words and letters without losing text.
+- `web.target-size-minimum`: A control measures 24 by 24 pixels or more, or has that much room around it.
+- `web.text-alternatives`: An image that carries meaning has a text alternative, and a decorative one is hidden from assistive technology.
+- `web.accessible-name`: Every control tells assistive technology its name and what it is.
+- `web.page-language`: Each page declares the language it is written in.
+- `web.accessibility-rendered`: The rendered page has no violation of an axe-core rule for level A or AA, at any measured width.
+
+### New advisory rules (68)
+
+- `platform.never-write-to-a-project`: The orchestrator changes a project only through a worker's isolated copy and a pull request.
+- `platform.merge-only-with-a-person`: A change is merged on a person's word, given for that change or as a standing approval.
+- `platform.never-delete-unlanded-work`: A working copy whose changes have not been merged is never deleted.
+- `platform.workers-never-address-the-person`: Workers report to the orchestrator, and only the orchestrator writes to the person.
+- `platform.report-results-as-they-are`: A failed, skipped or empty check is reported as what it is and never as a pass.
+- `voice.outcome-first`: The first line of a message says what finished, what is waiting or what stopped.
+- `voice.one-decision`: A message asks for one decision at most and ends with the exact replies it accepts.
+- `voice.full-links`: A message that mentions a pull request carries its full https address.
+- `voice.max-eight-lines`: A message has eight lines at most; the detail lives behind its link.
+- `voice.no-banned-words`: A message has no emoji, no praise, no filler and no internal vocabulary.
+- `security.secrets`: Credentials and personal data stay out of logs, test fixtures and prompts as well as source files.
+- `privacy.no-machine-paths`: No file names a home folder or another path that exists on one machine only.
+- `privacy.no-personal-data-in-files`: No real email address, bank account or phone number is written in a file outside the allowed test domains.
+- `privacy.data-changes`: A change to stored, logged or tracked personal data updates the data inventory in the same pull request.
+- `build.warnings-as-errors`: The build fails on a compiler, linter or type checker warning.
+- `build.settings-protected`: An agent does not weaken a compiler, linter or build setting.
+- `architecture.dependency-rules`: Code depends only on the layers its project declares it may depend on.
+- `quality.tests`: The tests pass, changed lines are covered to the project's floor and no assertion is weakened.
+- `quality.static-analysis`: Static analysis of the source reports no error.
+- `quality.test-first`: A change to tested source code adds or changes a test.
+- `style.no-generic-names`: A name says what the value is for; placeholders such as data, temp and helper are refused.
+- `style.boolean-prefix`: A boolean starts with is, has, can or should, and a limit starts with min or max.
+- `style.positive-conditions`: A condition with two branches tests the positive case.
+- `style.max-nesting`: Control flow stays flat, with early returns in place of nested blocks.
+- `style.function-size`: A function is short enough to do one job.
+- `style.no-dead-code`: Code, exports and dependencies that nothing uses are removed.
+- `style.no-duplication`: The same logic is written once.
+- `supply-chain.dependencies`: No dependency has a known high or critical vulnerability without a recorded reason it does not apply.
+- `supply-chain.ci-hardening`: Workflows pin each action to a commit, ask for the fewest permissions and pass the workflow linters.
+- `release.sbom-provenance`: A release ships a bill of materials and a signed statement of how it was built.
+- `release.vulnerability-disclosure`: A project says how to report a vulnerability and which versions still receive fixes.
+- `release.evidence-pack`: A release keeps its commits, approvals, check results and bill of materials in one signed archive.
+- `pqc.crypto-hygiene`: Code uses no broken cipher or hash and pins no curve that switches hybrid key exchange off.
+- `pqc.cbom`: A project lists the cryptography it uses, and none of it is classified as broken.
+- `pqc.hybrid-tls`: A declared endpoint negotiates TLS 1.3 with a hybrid post-quantum key exchange.
+- `pqc.regulatory-profile`: A regulated release matches its cryptography list against the post-quantum profile it declares.
+- `api.openapi-lint`: Each HTTP interface is described by an OpenAPI document that passes its linter.
+- `api.contract-tests`: A test proves the running service answers as its OpenAPI document says.
+- `api.authorisation-tests`: A new endpoint comes with a test that a caller without the right permission is refused.
+- `data.migration-safety`: A database migration does not lock or drop what the running version still uses.
+- `data.schema-changes`: A change to a database schema is detected and shown in the pull request.
+- `infra.code-checks`: Infrastructure code is formatted, valid and free of the misconfigurations its standard tool knows.
+- `infra.container-checks`: A container file passes its linter and its misconfiguration scan.
+- `docs.generated-reference`: Reference documentation is generated from the code it describes.
+- `docs.markdown-lint`: Markdown files pass the project's Markdown linter.
+- `docs.links`: Every link in the documentation resolves.
+- `docs.decision-records`: A pull request that makes an architecture decision records it and the reason.
+- `docs.readme-and-runbook`: Anything that is deployed has a README and a runbook.
+- `web.focus-visible`: A person who uses the keyboard can see which control has the focus.
+- `web.reduced-motion`: Animation stops or softens when the reader's system asks for reduced motion.
+- `web.landmarks`: A page marks its main regions and has one top-level heading.
+- `web.accessibility-lint`: Markup passes the accessibility linter of its framework.
+- `web.accessibility-manual`: A person checks what no tool can, such as a screen reader journey and the quality of a text alternative.
+- `web.accessibility-statement`: A public site publishes an accessibility statement that a named person signed.
+- `web.design-tokens-source`: A colour, size, space or duration in the source comes from the project's design tokens.
+- `web.design-tokens-rendered`: Every colour painted on the page is one the design tokens declare.
+- `web.layout-stability`: Content does not move while the page loads.
+- `ai.declaration`: A product with AI features declares its role, its risk class and what it is for.
+- `ai.transparency`: People are told when they talk to an AI system, and generated media is marked as generated.
+- `ai.evals`: A change to a prompt, a model or a tool definition runs the evaluation set.
+- `ai.technical-file`: A high-risk AI system keeps its technical documentation current with each release.
+- `ai.logging`: A high-risk AI system logs its events, and a person can stop or override it.
+- `agents.provenance`: A commit an agent helped to write names the agent and the model in an Assisted-by trailer.
+- `agents.tool-mediation`: Text an agent did not write never becomes a command, and each tool call is checked against that tool's schema.
+- `conformance.traceability`: Each blocking requirement has a test, and each test, changed file and public command belongs to a requirement.
+- `conformance.decisions`: No change contradicts a recorded design decision.
+- `conformance.drift`: The design document and the code describe the same commands, schemas and rules.
+- `observability.gate-telemetry`: Each pipeline stage emits one span, and each class of check emits one duration metric.
