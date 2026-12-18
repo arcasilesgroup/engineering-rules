@@ -52,4 +52,7 @@ jobs:
           set -euo pipefail
           asset="$RUNNER_TEMP/engineering-rules-$VERSION.json"
           cp dist/engineering-rules.json "$asset"
-          gh release create "$GITHUB_REF_NAME" "$asset" --verify-tag --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
+          # This version's section, with the migration note a person may have added to it.
+          notes="$RUNNER_TEMP/release-notes.md"
+          awk -v heading="## $VERSION" '/^## /{inside = ($0 == heading)} inside' CHANGELOG.md > "$notes"
+          gh release create "$GITHUB_REF_NAME" "$asset" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$notes"

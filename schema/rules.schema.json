@@ -14,7 +14,11 @@
     "rules": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/rule" } }
   },
   "$defs": {
-    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "version": {
+      "description": "A SemVer 2.0.0 version, matched with the pattern semver.org publishes.",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+    },
     "text": {
       "description": "One plain sentence in our own words, short enough that a clause of a standard does not fit.",
       "type": "string",
@@ -38,7 +42,7 @@
       "required": ["cite", "version", "title", "url"],
       "properties": {
         "cite": { "type": "string", "minLength": 1 },
-        "version": { "type": "string", "pattern": "\\d" },
+        "version": { "type": "string", "pattern": "^V?\\d+([./]\\d+)*$" },
         "title": { "type": "string", "minLength": 1 },
         "url": { "type": "string", "pattern": "^https://" }
       }

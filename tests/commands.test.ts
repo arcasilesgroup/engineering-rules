@@ -52,6 +52,14 @@ const aiEng = JSON.parse(helpOf("ai-engineering/src/cli.ts", "--help", "--json")
 const webQuality = helpOf("@arcasiles/web-quality/dist/cli.js", "--help");
 const webQualityChecks = [...(webQuality.split("\nChecks\n")[1] ?? "").matchAll(/^ {2}([a-z-]+) {2,}/gm)].map((match) => match[1]);
 
+/** Each web-quality flag and how many values its help gives it: `<name>` is one, `<name…>` is several. */
+const webQualityFlags = new Map(
+  [...webQuality.matchAll(/^ {2}(--[a-z]+)(?: <[a-z]+([^>]*)>)? {2,}/gm)].map(([line, flag = "", many]) => [
+    flag,
+    line.includes("<") ? (many === "" ? "one" : "many") : "none",
+  ]),
+);
+
 const isPlaceholder = (word: string): boolean => /^<[a-z-]+>$/.test(word);
 
 /** Whether `text` names `word` whole: `skills.lint` does not name `skills`. */
@@ -79,11 +87,19 @@ function aiEngProblem(words: readonly string[]): string | null {
 
 function webQualityProblem(words: readonly string[]): string | null {
   if (words[0] !== "measure" || words[1] !== "<url>") return "web-quality takes: measure <url>";
-  const options = words.slice(2);
-  const unknownFlag = options.find((word) => word.startsWith("--") && !webQuality.includes(`\n  ${word} `));
-  if (unknownFlag !== undefined) return `web-quality has no flag "${unknownFlag}"`;
-  const unknownCheck = options.find((word) => !word.startsWith("--") && !isPlaceholder(word) && !webQualityChecks.includes(word));
-  return unknownCheck === undefined ? null : `web-quality has no check "${unknownCheck}"`;
+  const [target = "", ...options] = words.slice(1).join(" ").split(/ (?=--)/);
+  if (target !== "<url>") return `web-quality measure takes one <url>, not "${target}"`;
+  for (const option of options) {
+    const [flag = "", ...values] = option.split(" ");
+    const takes = webQualityFlags.get(flag);
+    if (takes === undefined) return `web-quality has no flag "${flag}"`;
+    if (takes === "none" ? values.length > 0 : values.length === 0 || (takes === "one" && values.length > 1)) {
+      return `${flag} takes ${takes === "many" ? "one value or more" : `${takes === "one" ? "one" : "no"} value`}`;
+    }
+    const unknownCheck = flag === "--checks" ? values.find((value) => !webQualityChecks.includes(value)) : undefined;
+    if (unknownCheck !== undefined) return `web-quality has no check "${unknownCheck}"`;
+  }
+  return null;
 }
 
 /** Why a command line does not exist in the published tools, or null when it does. */
@@ -117,6 +133,12 @@ describe("checked-by", () => {
     ["web-quality measure --rule web.contrast-minimum", "web-quality takes: measure <url>"],
     ["web-quality measure <url> --rule web.contrast-minimum", 'web-quality has no flag "--rule"'],
     ["web-quality measure <url> --checks colour", 'web-quality has no check "colour"'],
+    ["web-quality measure <url> --checks", "--checks takes one value or more"],
+    ["web-quality measure <url> --checks --quiet", "--checks takes one value or more"],
+    ["web-quality measure <url> --checks tokens --tokens", "--tokens takes one value"],
+    ["web-quality measure <url> --tokens <file> <file>", "--tokens takes one value"],
+    ["web-quality measure <url> --quiet axe", "--quiet takes no value"],
+    ["web-quality measure <url> axe", 'web-quality measure takes one <url>, not "<url> axe"'],
     ["gitleaks git", '"gitleaks" is not one of our command lines'],
   ])("refuses a command that does not exist: %s", (command, problem) => {
     expect(commandProblem(command)).toBe(problem);
@@ -144,8 +166,9 @@ describe("applies-when", () => {
     expect(detectedFacts(files)).toContain(fact);
   });
 
-  test("does not print a fact the detector has no proof for", () => {
-    expect(detectedFacts({ "README.md": "project.has-telepathy\n" })).not.toContain("project.has-telepathy");
+  test("a project with only a README has docs and none of the other facts", () => {
+    const printed = detectedFacts({ "README.md": "# Probe\n" });
+    expect(used.filter((fact) => printed.includes(fact))).toEqual(["project.has-docs"]);
   });
 });
 

@@ -10,13 +10,34 @@ const release = readRelease();
 const { rules, sources } = release;
 const HOUSE_RULE = "house rule: ";
 
+/** How each source numbers its clauses. A new source adds its own line here. */
+const CLAUSES: readonly (readonly [cite: string, clause: RegExp])[] = [
+  ["WCAG ", /^(SC|conformance requirement) \d\.\d+\.\d+$/],
+  ["EN 301 549 ", /^clause \d+(\.\d+)+$/],
+  ["axe-core ", /^(rules|tags) [a-z\d-]+((, | and )[a-z\d-]+)*$/],
+  ["Design Tokens Format ", /^section on [a-z ]+$/],
+  ["OWASP ASVS ", /^requirement \d+\.\d+\.\d+$/],
+  ["OWASP Top 10 for LLM Applications ", /^LLM(0[1-9]|10)$/],
+  ["NIST SSDF ", /^practice (PO|PS|PW|RV)\.\d+\.\d+$/],
+  ["NIST IR ", /^section \d+(\.\d+)*$/],
+  ["SLSA ", /^Build L[1-3]$/],
+  ["CycloneDX ", /^component type [a-z-]+$/],
+  ["OpenAPI ", /^section \d+(\.\d+)*$/],
+  ["RFC ", /^section \d+(\.\d+)*$/],
+  ["Regulation (EU) ", /^(Article \d+(\(\d+\)(\([a-z]\))?)?|Annex [IVX]+( Part [IVX]+ point \d+(\([a-z]\))?)?)$/],
+  ["Delegated Regulation (EU) ", /^Article \d+(\(\d+\))?$/],
+  ["Directive (EU) ", /^Article \d+(\(\d+\))?$/],
+];
+
 /** Why a citation is not traceable, or null when it names a registered version and a clause. */
 function citationProblem(citation: string): string | null {
   if (citation.startsWith(HOUSE_RULE)) {
     return citation.slice(HOUSE_RULE.length).split(" ").length >= 4 ? null : "a house rule gives its reason";
   }
   const source = sources.find(({ cite }) => citation.startsWith(`${cite} `));
-  return source === undefined ? "cites no registered source, version and clause" : null;
+  if (source === undefined) return "cites no registered source and version";
+  const clause = CLAUSES.find(([cite]) => source.cite.startsWith(cite))?.[1];
+  return clause?.test(citation.slice(source.cite.length + 1)) === true ? null : `names no clause of ${source.cite}`;
 }
 
 /** Signs that a sentence came out of a standard: its verbs, its quotes, its cross-references. */
@@ -87,6 +108,10 @@ describe("ai-eng rules explain web.contrast-minimum", () => {
   });
 });
 
+test.each(["1.1.0-rc.1", "2.0.0+build.5", "10.20.30"])("the schema takes the SemVer version %s", (version) => {
+  expect(schemaProblems({ ...release, version })).toEqual([]);
+});
+
 describe("a record that breaks the contract is refused", () => {
   const sound = rules.find((rule) => rule.level === "blocking");
   const planned = rules.find((rule) => rule["checked-by"] === null);
@@ -106,8 +131,26 @@ describe("a record that breaks the contract is refused", () => {
     expect(schemaProblems({ ...release, rules: [rule] })).not.toEqual([]);
   });
 
-  test.each(["WCAG SC 1.4.3", "WCAG 2.2", "EN 301 549 clause 9.1.4.3", "house rule: because", "common sense"])("the citation: %s", (citation) => {
+  test.each([
+    "WCAG SC 1.4.3",
+    "WCAG 2.2",
+    "WCAG 2.2 SC",
+    "WCAG 2.2 SC 1.4",
+    "WCAG 2.2 Article 5",
+    "EN 301 549 clause 9.1.4.3",
+    "Regulation (EU) 2024/2847 Annex",
+    "house rule: because",
+    "common sense",
+  ])("the citation: %s", (citation) => {
     expect(citationProblem(citation)).toBeString();
+  });
+
+  test.each(["1.1", "v1.1.0", "01.1.0", "1.1.0-01", "1.1.0-"])("the package version: %s", (version) => {
+    expect(schemaProblems({ ...release, version })).not.toEqual([]);
+  });
+
+  test.each(["latest 2", "2.2 draft", "2.", "V"])("the source version: %s", (version) => {
+    expect(schemaProblems({ ...release, sources: [{ ...sources[0], version }] })).not.toEqual([]);
   });
 
   test.each([

@@ -57,21 +57,32 @@ check is still planned stays advisory, however important it is, and says so in `
 
 ## Versions
 
-Versions follow [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html), applied to what turns a build red.
+Versions follow [SemVer 2.0.0](https://semver.org/spec/v2.0.0.html), applied to which projects pass
+and which fail. A patch never changes that for any project.
 
 | Change | Version | Why |
 |---|---|---|
 | A new blocking rule, or an advisory rule made blocking | major | It can turn a green project red |
 | A rule removed, or a field removed or renamed | major | Something that reads the rule stops working |
 | A new advisory rule, or a new optional field | minor | It reports and stops nothing |
-| A fix to a rule's command, wording or source | patch | The rule asks for the same thing |
+| A fix to a blocking rule's detection that can make a passing project fail | major | It can turn a green project red, even when the new result is the right one |
+| A fix to a blocking rule's detection that only lets more projects pass, or a blocking rule made advisory | minor | Results change, and no green project turns red |
+| Any other fix to a rule's command, wording or source | patch | Every project that passed still passes, and every one that failed still fails |
+
+A fix to detection means a change to what `checked-by` runs. Nothing an advisory rule reports makes a
+project fail, so fixing its detection is a patch. When it is not clear whether a fix can turn a green
+project red, it is a major change.
+
+Every major version has a `### Migration` part in its `CHANGELOG.md` section. It is written by hand
+and says which projects can start to fail and what to change. Version 1.0.0 has none, because there is
+nothing to migrate from.
 
 How a rule changes over time:
 
 1. **It starts as advisory** and reports for at least two minor releases. Version 1.0.0 is the one
    exception: its blocking rules are those a published command could already fail.
 2. **It becomes blocking** when fewer than 5% of its findings are false and at least 80% of its fixes
-   are accepted across our projects. That is a major release with a migration note.
+   are accepted across our projects. That is a major release.
 3. **It is retired** when its source is withdrawn or another rule covers it: marked in a minor
    release, removed in the next major one.
 
@@ -94,8 +105,9 @@ version, a blocking rule with no real command, and wording that reads like a quo
 last test looks for the marks of normative prose, so a reviewer still compares the sentence with its
 source.
 
-To release, change `version` in `package.json`, regenerate the changelog section, merge, and push the
-tag `v<version>`. The release workflow publishes to npm with provenance and attaches the JSON.
+To release, change `version` in `package.json`, regenerate the changelog section, add its migration
+part if the version is major, merge, and push the tag `v<version>`. The release workflow publishes to
+npm with provenance, and creates a GitHub release with the JSON and that changelog section.
 
 ## Licence
 
