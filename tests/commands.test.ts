@@ -4,8 +4,9 @@
 // when that release is installed.
 
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import axe from "axe-core";
 import { ROOT, readRelease } from "../scripts/build.ts";
 
@@ -25,6 +26,26 @@ function helpOf(entry: string, ...args: string[]): string {
   const run = Bun.spawnSync([process.execPath, join(MODULES, entry), ...args]);
   if (run.exitCode !== 0) throw new Error(`${entry} ${args.join(" ")}: ${run.stderr.toString()}`);
   return run.stdout.toString();
+}
+
+/** The fact ids `ai-eng detect --json` prints for a fixture tree. */
+function detectedFacts(files: Record<string, string>): string[] {
+  const root = mkdtempSync(join(tmpdir(), "engineering-rules-detect-"));
+  try {
+    mkdirSync(join(root, ".git"), { recursive: true });
+    mkdirSync(join(root, ".ai-engineering"), { recursive: true });
+    writeFileSync(join(root, ".ai-engineering/config.toml"), '[surfaces]\nenabled = ["claude-code"]\n');
+    for (const [path, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, path)), { recursive: true });
+      writeFileSync(join(root, path), body);
+    }
+    const run = Bun.spawnSync([process.execPath, join(MODULES, "ai-engineering/src/cli.ts"), "detect", "--json"], { cwd: root });
+    if (run.exitCode !== 0) throw new Error(`ai-eng detect --json: ${run.stderr.toString()}`);
+    const document = JSON.parse(run.stdout.toString()) as { facts: readonly { readonly id: string }[] };
+    return document.facts.map((fact) => fact.id);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 }
 
 const aiEng = JSON.parse(helpOf("ai-engineering/src/cli.ts", "--help", "--json")) as { commands: Command[] };
@@ -103,10 +124,28 @@ describe("checked-by", () => {
 });
 
 describe("applies-when", () => {
-  test("names `always` or a fact the published detector knows", () => {
-    const detector = readFileSync(join(MODULES, "ai-engineering/src/commands/detect-facts.ts"), "utf8");
-    const unknown = rules.map((rule) => rule["applies-when"]).filter((fact) => fact !== "always" && !detector.includes(`"${fact}"`));
-    expect(unknown).toEqual([]);
+  const fixtures: Record<string, Record<string, string>> = {
+    "ci.github-actions": { ".github/workflows/check.yml": "name: check\n" },
+    "project.has-ai-features": { "package.json": '{"dependencies":{"openai":"1.0.0"}}' },
+    "project.has-api": { "openapi.yaml": "openapi: 3.0.0\n" },
+    "project.has-containers": { Dockerfile: "FROM node:22\n" },
+    "project.has-database": { "schema.sql": "create table probe (id int);\n" },
+    "project.has-design-system": { "tailwind.config.js": "export default {};\n" },
+    "project.has-docs": { "README.md": "# Probe\n" },
+    "project.has-infrastructure": { "main.tf": 'resource "null_resource" "probe" {}\n' },
+    "project.has-server": { "package.json": '{"dependencies":{"express":"5.0.0"}}' },
+    "project.has-web-ui": { "package.json": '{"dependencies":{"next":"15.0.0"}}' },
+  };
+  const used = [...new Set(rules.map((rule) => rule["applies-when"]).filter((fact) => fact !== "always"))];
+
+  test.each(used)("%s is a fact ai-eng detect --json prints", (fact) => {
+    const files = fixtures[fact];
+    if (files === undefined) throw new Error(`no fixture tree proves "${fact}"`);
+    expect(detectedFacts(files)).toContain(fact);
+  });
+
+  test("does not print a fact the detector has no proof for", () => {
+    expect(detectedFacts({ "README.md": "project.has-telepathy\n" })).not.toContain("project.has-telepathy");
   });
 });
 

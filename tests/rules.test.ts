@@ -38,8 +38,12 @@ describe("the rule set", () => {
   });
 
   test("has at least one rule in every area of the schema", () => {
-    const schema = readFileSync(join(ROOT, "schema/rules.schema.json"), "utf8");
-    const areas = /"\^\(([a-z|-]+)\)/.exec(schema)?.[1]?.split("|") ?? [];
+    const schema = JSON.parse(readFileSync(join(ROOT, "schema/rules.schema.json"), "utf8")) as {
+      $defs?: { rule?: { properties?: { id?: { pattern?: unknown } } } };
+    };
+    const pattern = schema.$defs?.rule?.properties?.id?.pattern;
+    if (typeof pattern !== "string") throw new Error("schema/rules.schema.json declares no rule id pattern");
+    const areas = /^\^\(([a-z|-]+)\)\\\./.exec(pattern)?.[1]?.split("|") ?? [];
     expect(areas.length).toBeGreaterThan(0);
     expect([...new Set(rules.map((rule) => rule.id.split(".")[0] ?? ""))].toSorted()).toEqual(areas.toSorted());
   });
