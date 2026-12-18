@@ -38,7 +38,7 @@ axe-rules: [color-contrast]
 | `statement` | What the rule asks for, in one sentence of our own |
 | `level` | `blocking` stops the change. `advisory` reports and stops nothing |
 | `since` | The version the rule arrived in |
-| `source` | The clause of a standard or law, with its version, or `house rule:` and its reason |
+| `source` | The clause of a registered source, with its version, or `house rule:` and its reason |
 | `applies-when` | `always`, or a fact that `ai-eng detect` prints |
 | `checked-by` | The published command that checks the rule, or `null` while there is none |
 | `unchecked-because` | Only when `checked-by` is `null`: what is missing, or who judges the rule meanwhile |
@@ -77,7 +77,7 @@ How a rule changes over time:
 
 ## Sources
 
-`data/sources.yaml` registers every standard and law a rule may cite, with the version it was read at.
+`data/sources.yaml` registers every standard, law or tool a rule may cite, with the version it was read at.
 Rules point at a clause and never copy it. A standard's own text belongs to its publisher, so read it
 there.
 
