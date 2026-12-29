@@ -9,6 +9,12 @@ import { ROOT, changelogSection, readRelease, schemaProblems } from "../scripts/
 const release = readRelease();
 const { rules, sources } = release;
 const HOUSE_RULE = "house rule: ";
+const ISO_SOURCE = "ENISA Technical Implementation Guidance mapping table v1.2 ";
+const ISO_REGULATION = "Commission Implementing Regulation (EU) 2024/2690 Annex point ";
+
+function citesIsoControl(rule: Rule): boolean {
+  return rule.source.some((citation) => citation.startsWith(ISO_SOURCE));
+}
 
 /** How each source numbers its clauses. A new source adds its own line here. */
 const CLAUSES: readonly (readonly [cite: string, clause: RegExp])[] = [
@@ -24,6 +30,8 @@ const CLAUSES: readonly (readonly [cite: string, clause: RegExp])[] = [
   ["CycloneDX ", /^component type [a-z-]+$/],
   ["OpenAPI ", /^section \d+(\.\d+)*$/],
   ["RFC ", /^section \d+(\.\d+)*$/],
+  ["Commission Implementing Regulation (EU) ", /^Annex point \d+(\.\d+)+(\([a-z]\))?$/],
+  ["ENISA ", /^A\.\d+\.\d+$/],
   ["Regulation (EU) ", /^(Article \d+(\(\d+\)(\([a-z]\))?)?|Annex [IVX]+( Part [IVX]+ point \d+(\([a-z]\))?)?)$/],
   ["Delegated Regulation (EU) ", /^Article \d+(\(\d+\))?$/],
   ["Directive (EU) ", /^Article \d+(\(\d+\))?$/],
@@ -86,6 +94,33 @@ describe("the rule set", () => {
     expect(sources.filter(({ cite, version }) => !cite.includes(version))).toEqual([]);
   });
 
+  test("ties each ISO 27001 control number to its free Annex point and a decision maker", () => {
+    const isoRules = rules.filter(citesIsoControl);
+    expect(isoRules.length).toBeGreaterThan(0);
+    for (const rule of isoRules) {
+      expect(rule["decided-by"]).toBeDefined();
+      expect(rule.source.some((citation) => citation.startsWith(ISO_REGULATION))).toBeTrue();
+    }
+  });
+
+  test("keeps a new ISO 27001 rule for projects that say they want ISO 27001", () => {
+    const newIsoRules = rules.filter((rule) => rule.since === release.version && citesIsoControl(rule));
+    expect(newIsoRules.length).toBeGreaterThan(0);
+    expect(newIsoRules.filter((rule) => rule.level !== "advisory").map((rule) => rule.id)).toEqual([]);
+    expect(newIsoRules.filter((rule) => rule["applies-when"] !== "project.wants-iso-27001").map((rule) => rule.id)).toEqual([]);
+    expect(rules.filter((rule) => rule["applies-when"] === "project.wants-iso-27001" && !citesIsoControl(rule)).map((rule) => rule.id)).toEqual([]);
+  });
+
+  test("states on the ISO 27001 sources that they cover the software part only", () => {
+    const isoCites = [
+      "Commission Implementing Regulation (EU) 2024/2690",
+      "ENISA Technical Implementation Guidance mapping table v1.2",
+    ];
+    for (const cite of isoCites) {
+      expect(sources.find((source) => source.cite === cite)?.scope).toMatch(/software part only/i);
+    }
+  });
+
   test("marks every blocking rule that only WCAG 2.2 asks for", () => {
     const unmarked = rules.filter(
       (rule) =>
@@ -127,11 +162,14 @@ describe("a record that breaks the contract is refused", () => {
   const sound = rules.find((rule) => rule.level === "blocking");
   const planned = rules.find((rule) => rule["checked-by"] === null);
   if (sound === undefined || planned === undefined) throw new Error("the rule set has no blocking rule or no planned one");
-  const law = rules.find((rule) => rule["decided-by"] !== undefined);
+  const law = rules.find((rule) => rule.source.some((citation) => /^(Delegated )?Regulation \(EU\) |^Directive \(EU\) /.test(citation)));
   if (law === undefined) throw new Error("the rule set has no law rule");
+  const iso = rules.find(citesIsoControl);
+  if (iso === undefined) throw new Error("the rule set has no ISO rule");
   const { "unchecked-because": _reason, ...withoutReason } = planned;
   const { "decided-by": _decider, ...withoutDecider } = law;
   const { "applies-from": _dates, ...withoutDates } = law;
+  const { "decided-by": _isoDecider, ...isoWithoutDecider } = iso;
 
   test.each<[string, unknown]>([
     ["blocking with no command", { ...planned, level: "blocking" }],
@@ -146,6 +184,7 @@ describe("a record that breaks the contract is refused", () => {
     ["a law rule with an unknown decision maker", { ...law, "decided-by": "nobody" }],
     ["a law rule with no dates", withoutDates],
     ["a law rule with a malformed date", { ...law, "applies-from": ["next May"] }],
+    ["an ISO rule with no decision maker", isoWithoutDecider],
   ])("%s", (_name, rule) => {
     expect(schemaProblems({ ...release, rules: [rule] })).not.toEqual([]);
   });
@@ -159,6 +198,11 @@ describe("a record that breaks the contract is refused", () => {
     "EN 301 549 clause 9.1.4.3",
     "Regulation (EU) 2016/679",
     "Regulation (EU) 2024/2847 Annex",
+    "Commission Implementing Regulation (EU) 2024/2690",
+    "Commission Implementing Regulation (EU) 2024/2690 Annex 11.2.2",
+    "ENISA Technical Implementation Guidance mapping table v1.2",
+    "ENISA Technical Implementation Guidance mapping table v1.2 5.2",
+    "ENISA Technical Implementation Guidance mapping table v1.2 Access control",
     "house rule: because",
     "common sense",
   ])("the citation: %s", (citation) => {
@@ -176,6 +220,7 @@ describe("a record that breaks the contract is refused", () => {
   test.each([
     "Verify that only approved ciphers are used.",
     "Where ICT is a web page, it shall satisfy the criterion.",
+    "The relevant entities shall maintain policies for management of privileged accounts.",
     "The page has “sufficient” contrast.",
   ])("the wording: %s", (wording) => {
     expect(wording).toMatch(NORMATIVE_MARKS);

@@ -163,6 +163,9 @@
   since: 1.0.0
   source:
     - OWASP ASVS 5.0.0 requirement 13.3.1
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.6.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.17
+  decided-by: command
   applies-when: always
   checked-by: ai-eng git pre-commit
   fixes-by-itself: moves the value to an environment variable and stages the file again
@@ -175,6 +178,8 @@
   source:
     - OWASP ASVS 5.0.0 requirement 16.2.5
     - Regulation (EU) 2016/679 Article 32
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.6.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.17
   applies-from:
     - "2018-05-25"
   decided-by: agent
@@ -270,6 +275,8 @@
   since: 1.1.0
   source:
     - Regulation (EU) 2016/679 Article 28
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 5.1.4
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.20
   applies-from:
     - "2018-05-25"
   decided-by: person
@@ -499,6 +506,9 @@
   since: 1.0.0
   source:
     - NIST SSDF 1.1 practice PW.8.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.4.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.32
+  decided-by: command
   applies-when: always
   checked-by: null
   unchecked-because: The project's own test command checks it; ai-eng does not judge the result yet.
@@ -511,6 +521,9 @@
   since: 1.0.0
   source:
     - NIST SSDF 1.1 practice PW.7.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.5.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.29
+  decided-by: command
   applies-when: always
   checked-by: null
   unchecked-because: Opengrep is the planned tool and no published ai-eng command runs it.
@@ -625,6 +638,9 @@
     - Regulation (EU) 2024/2847 Annex I Part I point 2(a)
     - OWASP ASVS 5.0.0 requirement 15.2.1
     - NIST SSDF 1.1 practice PW.4.4
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.10.1
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.10.3
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.8
   applies-from:
     - "2027-12-11"
   decided-by: command
@@ -640,6 +656,11 @@
   since: 1.0.0
   source:
     - NIST SSDF 1.1 practice PO.3.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.3.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.9
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.2.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.18
+  decided-by: command
   applies-when: ci.github-actions
   checked-by: null
   unchecked-because: actionlint and zizmor are the planned tools and no published ai-eng command runs them.
@@ -654,6 +675,8 @@
     - Regulation (EU) 2024/2847 Annex I Part II point 1
     - SLSA 1.2 Build L2
     - NIST SSDF 1.1 practice PS.3.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 12.4.1
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.9
   applies-from:
     - "2027-12-11"
   decided-by: command
@@ -671,6 +694,8 @@
     - Regulation (EU) 2024/2847 Annex I Part II point 5
     - RFC 9116 section 2.5
     - NIST SSDF 1.1 practice RV.1.3
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.10.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.8
   applies-from:
     - "2027-12-11"
   decided-by: command
@@ -687,6 +712,8 @@
   source:
     - Directive (EU) 2024/2853 Article 9
     - Directive (EU) 2024/2853 Article 10
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.4.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.32
   applies-from:
     - "2026-12-09"
   decided-by: command
@@ -706,6 +733,9 @@
     - OWASP ASVS 5.0.0 requirement 11.3.2
     - OWASP ASVS 5.0.0 requirement 11.4.1
     - NIST IR 8547 (2026) section 4.1
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 9.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.24
+  decided-by: command
   applies-when: always
   checked-by: null
   unchecked-because: The Opengrep rule pack is proven and no published ai-eng command runs it.
@@ -719,6 +749,9 @@
   source:
     - OWASP ASVS 5.0.0 requirement 11.1.2
     - CycloneDX 1.6 component type cryptographic-asset
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 9.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.24
+  decided-by: command
   applies-when: always
   checked-by: null
   unchecked-because: cdxgen is the planned tool and no published ai-eng command runs it.
@@ -731,6 +764,9 @@
   since: 1.0.0
   source:
     - NIST IR 8547 (2026) section 3.2.1
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 9.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.24
+  decided-by: command
   applies-when: project.has-server
   checked-by: null
   unchecked-because: The TLS probe is measured and not yet a command of ai-eng.
@@ -744,6 +780,8 @@
   source:
     - Delegated Regulation (EU) 2024/1774 Article 6
     - Delegated Regulation (EU) 2024/1774 Article 7
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 9.1
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.31
   applies-from:
     - "2025-01-17"
   decided-by: command
@@ -786,6 +824,9 @@
   source:
     - OWASP ASVS 5.0.0 requirement 8.2.2
     - OWASP ASVS 5.0.0 requirement 8.3.1
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.1.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.3
+  decided-by: agent
   applies-when: project.has-api
   checked-by: null
   unchecked-because: The check that pairs a new endpoint with its test is planned.
@@ -810,6 +851,8 @@
   since: 1.0.0
   source:
     - Regulation (EU) 2016/679 Article 25
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.4.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.32
   applies-from:
     - "2018-05-25"
   decided-by: command
@@ -1195,6 +1238,8 @@
   source:
     - Regulation (EU) 2024/1689 Article 12
     - Regulation (EU) 2024/1689 Article 14
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 3.2.3
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.15
   applies-from:
     - "2027-12-02 for Annex III"
     - "2028-08-02 for Annex I"
@@ -1384,3 +1429,86 @@
   unchecked-because: A review checks the shared organisation, region and plan; no shared command reads provider settings yet.
   fixes-by-itself: null
   owner: platform
+
+# ISO 27001:2022 software part. Each rule is written in our own words from a point of the Annex of
+# Commission Implementing Regulation (EU) 2024/2690 and cites one control number from ENISA's
+# Technical Implementation Guidance mapping table v1.2. They apply only where a project declares
+# that it wants ISO 27001, and they cover what code, repository settings and the pipeline can show,
+# not the whole organisation or a certificate.
+
+- id: security.access-rights
+  statement: Each role, token and pipeline job gets only the access its work needs, and access no longer needed is removed.
+  level: advisory
+  since: 1.3.0
+  source:
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.2.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.2.3
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.5.18
+  decided-by: agent
+  applies-when: project.wants-iso-27001
+  checked-by: null
+  unchecked-because: No shared command reads roles, tokens and workflow permissions; an agent checks the code and settings.
+  fixes-by-itself: narrows the role, token or workflow permission to the access the work needs
+  owner: security
+
+- id: security.privileged-access
+  statement: Administration access uses separate accounts with only the rights needed and a second sign-in factor.
+  level: advisory
+  since: 1.3.0
+  source:
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.3.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.7.1
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.2
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.5
+  decided-by: agent
+  applies-when: project.wants-iso-27001
+  checked-by: null
+  unchecked-because: No shared command reads administrator accounts and sign-in settings; an agent checks repository and infrastructure settings.
+  fixes-by-itself: separates the administration account and asks for a second factor for privileged access
+  owner: security
+
+- id: security.audit-log
+  statement: The application logs sign-in, permission changes and privileged actions, and keeps the log safe from change and loss.
+  level: advisory
+  since: 1.3.0
+  source:
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 3.2.3
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 3.2.5
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.15
+  decided-by: agent
+  applies-when: project.wants-iso-27001
+  checked-by: null
+  unchecked-because: No shared command reads the application's logged security events or how long it is kept; an agent checks the logger.
+  fixes-by-itself: adds the missing security event to the log and protects its storage
+  owner: security
+
+- id: security.vulnerability-handling
+  statement: A reported or scanned security fault is recorded, given a severity, and fixed or accepted with a written reason before release.
+  level: advisory
+  since: 1.3.0
+  source:
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.10.1
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.10.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.10.3
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.8
+  decided-by: agent
+  applies-when: project.wants-iso-27001
+  checked-by: null
+  unchecked-because: No shared command reads a vulnerability register; an agent checks how reported and scanned faults are handled.
+  fixes-by-itself: records the fault, its severity and the fix or the reason it is accepted
+  owner: security
+
+- id: release.change-control
+  statement: A change to the main branch is described in its request, passes the required checks, and an emergency change records why it skipped them.
+  level: advisory
+  since: 1.3.0
+  source:
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.4.2
+    - Commission Implementing Regulation (EU) 2024/2690 Annex point 6.4.3
+    - ENISA Technical Implementation Guidance mapping table v1.2 A.8.32
+  decided-by: agent
+  applies-when: project.wants-iso-27001
+  checked-by: null
+  unchecked-because: No shared command reads change descriptions and required checks; an agent checks the request and pipeline.
+  fixes-by-itself: describes the change, runs the required checks and records any skipped step
+  owner: release

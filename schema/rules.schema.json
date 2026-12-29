@@ -44,7 +44,12 @@
         "cite": { "type": "string", "minLength": 1 },
         "version": { "type": "string", "pattern": "^V?\\d+([./]\\d+)*$" },
         "title": { "type": "string", "minLength": 1 },
-        "url": { "type": "string", "pattern": "^https://" }
+        "url": { "type": "string", "pattern": "^https://" },
+        "scope": {
+          "description": "What citations of this source cover, when that is narrower than the source itself.",
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
     "rule": {
@@ -68,7 +73,7 @@
           "items": { "type": "string", "maxLength": 120 }
         },
         "applies-when": {
-          "description": "`always`, or a fact that `ai-eng detect` prints.",
+          "description": "`always`, a fact that `ai-eng detect` prints, or `project.wants-iso-27001` when a project declares it wants ISO 27001 rules.",
           "type": "string",
           "pattern": "^(always|(project|language|iac|cloud|forge|ci)\\.[a-z0-9.-]+)$"
         },
@@ -121,6 +126,17 @@
             }
           },
           "then": { "required": ["decided-by", "applies-from"] }
+        },
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "type": "array",
+                "contains": { "type": "string", "pattern": "^(Commission Implementing Regulation \\(EU\\) |ENISA )" }
+              }
+            }
+          },
+          "then": { "required": ["decided-by"] }
         }
       ]
     }

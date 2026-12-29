@@ -9,6 +9,7 @@ export interface Source {
   readonly version: string;
   readonly title: string;
   readonly url: string;
+  readonly scope?: string;
 }
 
 export interface Rule {

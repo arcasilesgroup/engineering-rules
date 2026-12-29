@@ -48,6 +48,16 @@ function detectedFacts(files: Record<string, string>): string[] {
   }
 }
 
+/** The facts a project declares in `.ai-engineering/config.toml` under `[facts]`. */
+function declaredFacts(files: Record<string, string>): string[] {
+  const config = files[".ai-engineering/config.toml"];
+  if (config === undefined) return [];
+  const document = Bun.TOML.parse(config) as { facts?: Record<string, unknown> };
+  return Object.entries(document.facts ?? {})
+    .filter(([, value]) => value === true)
+    .map(([id]) => id);
+}
+
 const aiEng = JSON.parse(helpOf("ai-engineering/src/cli.ts", "--help", "--json")) as { commands: Command[] };
 const webQuality = helpOf("@arcasiles/web-quality/dist/cli.js", "--help");
 const webQualityChecks = [...(webQuality.split("\nChecks\n")[1] ?? "").matchAll(/^ {2}([a-z-]+) {2,}/gm)].map((match) => match[1]);
@@ -158,12 +168,27 @@ describe("applies-when", () => {
     "project.has-server": { "package.json": '{"dependencies":{"express":"5.0.0"}}' },
     "project.has-web-ui": { "package.json": '{"dependencies":{"next":"15.0.0"}}' },
   };
+  const declared: Record<string, string> = {
+    "project.wants-iso-27001": '[facts]\n"project.wants-iso-27001" = true\n',
+  };
   const used = [...new Set(rules.map((rule) => rule["applies-when"]).filter((fact) => fact !== "always"))];
 
-  test.each(used)("%s is a fact ai-eng detect --json prints", (fact) => {
+  test.each(used)("%s is proven by the project tree", (fact) => {
     const files = fixtures[fact];
-    if (files === undefined) throw new Error(`no fixture tree proves "${fact}"`);
-    expect(detectedFacts(files)).toContain(fact);
+    if (files !== undefined) {
+      expect(detectedFacts(files)).toContain(fact);
+      return;
+    }
+    const config = declared[fact];
+    if (config === undefined) throw new Error(`no fixture tree proves "${fact}"`);
+    expect(declaredFacts({ ".ai-engineering/config.toml": config })).toContain(fact);
+  });
+
+  test("a project says it wants ISO 27001 only when it declares the fact", () => {
+    expect(declaredFacts({})).not.toContain("project.wants-iso-27001");
+    expect(declaredFacts({ ".ai-engineering/config.toml": '[facts]\n"project.wants-iso-27001" = false\n' })).not.toContain(
+      "project.wants-iso-27001",
+    );
   });
 
   test("a project with only a README has docs and none of the other facts", () => {
