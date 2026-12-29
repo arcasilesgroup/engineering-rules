@@ -58,6 +58,17 @@ describe("the rule set", () => {
     expect(new Set(rules.map((rule) => rule.id)).size).toBe(rules.length);
   });
 
+  // The shared monitoring standard says each point must tell whether the law asks for it or it
+  // is the group's own preference; a rule that cites both hides which one it is.
+  test("states a cited source or a house rule, never both", () => {
+    const mixed = rules.filter(
+      (rule) =>
+        rule.source.some((citation) => citation.startsWith(HOUSE_RULE)) &&
+        rule.source.some((citation) => !citation.startsWith(HOUSE_RULE)),
+    );
+    expect(mixed.map((rule) => rule.id)).toEqual([]);
+  });
+
   test("has at least one rule in every area of the schema", () => {
     const schema = JSON.parse(readFileSync(join(ROOT, "schema/rules.schema.json"), "utf8")) as {
       $defs?: { rule?: { properties?: { id?: { pattern?: unknown } } } };

@@ -3,6 +3,24 @@
 Generated from the rule records with `bun run changelog`. What each kind of change does to the
 version is in the README, under Versions.
 
+## 1.2.0
+
+### New advisory rules (13)
+
+- `privacy.telemetry-secrets`: Monitoring never sends passwords, sign-in tokens, cookies, Authorization headers, form answers or request bodies.
+- `privacy.query-secret-masking`: Passwords, tokens and signed passes in a query string are masked before a report leaves the site.
+- `privacy.telemetry-addresses`: Error reports keep visitor IP addresses and query strings so failures stay diagnosable.
+- `privacy.monitoring-notice`: A site sends no monitoring record until a processor contract is in force and its privacy text covers the site, data, purpose, recipients and retention.
+- `privacy.monitoring-matches-notice`: Monitoring collects only what the site's privacy text describes; a site that says it collects nothing gets only uptime checks.
+- `privacy.monitoring-retention`: Error and performance records expire within 30 days and analytics records within 12 months, as the privacy text states.
+- `privacy.cookieless-analytics`: Analytics stores nothing in a visitor's browser unless the site first asks for consent, and cookieless sites keep no visitor profiles.
+- `observability.error-reports`: Every live site sends its errors to Sentry, one project per site, and each report names its environment and version.
+- `observability.performance-traces`: Every live site sends Sentry a performance trace for one visit in ten (sample rate 0.1).
+- `observability.server-logs`: A site with a server sends its warnings and errors to Sentry logs, and keeps information lines with the host.
+- `observability.uptime-checks`: Every live address is checked from outside the site at least every five minutes, and a failed check raises an alert.
+- `observability.analytics`: Every live site counts page views and named events in PostHog, told apart by site address; no session recording, heatmap, survey or click capture.
+- `observability.provider-setup`: Sites share the group's Sentry organisation and PostHog project in the EU, on free plans, with one Sentry project per site.
+
 ## 1.1.0
 
 ### New advisory rules (9)
