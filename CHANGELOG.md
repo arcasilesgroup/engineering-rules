@@ -3,6 +3,20 @@
 Generated from the rule records with `bun run changelog`. What each kind of change does to the
 version is in the README, under Versions.
 
+## 1.1.0
+
+### New advisory rules (9)
+
+- `privacy.promised-deletion`: Personal data is deleted when the period its privacy text promises has ended.
+- `privacy.data-subject-rights`: People can see, correct, erase and object to their personal data, and are told how to ask.
+- `privacy.providers-and-contracts`: Every provider that receives personal data is named and has a written processing contract.
+- `privacy.transfers-outside-eu`: A transfer of personal data outside the EU has a legal basis.
+- `privacy.breach-notification`: A personal data breach that may put people at risk is reported to the supervisory authority within 72 hours of becoming known.
+- `privacy.processing-record`: A record of the personal data uses exists, names each purpose, and stays current.
+- `privacy.impact-assessment`: A use of personal data that carries high risk is assessed before it starts, and the assessment is kept.
+- `ai.prohibited-uses`: No AI system is used for a banned practice, including realistic intimate images without consent and child sexual abuse material.
+- `ai.literacy`: Staff and others who run AI for the organisation get training or guidance that fits their work and the system's risks.
+
 ## 1.0.0
 
 ### New blocking rules (11)

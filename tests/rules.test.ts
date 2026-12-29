@@ -116,7 +116,11 @@ describe("a record that breaks the contract is refused", () => {
   const sound = rules.find((rule) => rule.level === "blocking");
   const planned = rules.find((rule) => rule["checked-by"] === null);
   if (sound === undefined || planned === undefined) throw new Error("the rule set has no blocking rule or no planned one");
+  const law = rules.find((rule) => rule["decided-by"] !== undefined);
+  if (law === undefined) throw new Error("the rule set has no law rule");
   const { "unchecked-because": _reason, ...withoutReason } = planned;
+  const { "decided-by": _decider, ...withoutDecider } = law;
+  const { "applies-from": _dates, ...withoutDates } = law;
 
   test.each<[string, unknown]>([
     ["blocking with no command", { ...planned, level: "blocking" }],
@@ -127,6 +131,10 @@ describe("a record that breaks the contract is refused", () => {
     ["an area nobody owns", { ...sound, id: "misc.something" }],
     ["a field nobody documented", { ...sound, severity: "high" }],
     ["a statement long enough to hold a clause", { ...sound, statement: "word ".repeat(40) }],
+    ["a law rule with no decision maker", withoutDecider],
+    ["a law rule with an unknown decision maker", { ...law, "decided-by": "nobody" }],
+    ["a law rule with no dates", withoutDates],
+    ["a law rule with a malformed date", { ...law, "applies-from": ["next May"] }],
   ])("%s", (_name, rule) => {
     expect(schemaProblems({ ...release, rules: [rule] })).not.toEqual([]);
   });
@@ -138,6 +146,7 @@ describe("a record that breaks the contract is refused", () => {
     "WCAG 2.2 SC 1.4",
     "WCAG 2.2 Article 5",
     "EN 301 549 clause 9.1.4.3",
+    "Regulation (EU) 2016/679",
     "Regulation (EU) 2024/2847 Annex",
     "house rule: because",
     "common sense",
