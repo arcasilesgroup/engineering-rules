@@ -41,7 +41,7 @@ axe-rules: [color-contrast]
 | `source` | The clause of a registered source, with its version, or `house rule:` and its reason |
 | `applies-when` | `always`, or a fact that `ai-eng detect` prints |
 | `decided-by` | Who can decide whether a rule that cites a law is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
-| `applies-from` | The ISO dates when a law's duty starts to apply: one date, or one per class when the law sets two |
+| `applies-from` | The ISO date when a law's duty starts to apply, followed by what it covers when the law sets more than one |
 | `checked-by` | The published command that checks the rule, or `null` while there is none |
 | `unchecked-because` | Only when `checked-by` is `null`: what is missing, or who judges the rule meanwhile |
 | `fixes-by-itself` | The repair the platform is designed to offer, or `null`. It does not say a release already offers it |

@@ -230,9 +230,6 @@
   fixes-by-itself: updates the inventory and drafts the impact-assessment checklist when one is needed
   owner: privacy
 
-# GDPR duties the compliance audit asks. Each rule names its articles, the dates they apply from,
-# and who can decide its answer: a command on facts, an agent on code and texts, a person outside them.
-
 - id: privacy.promised-deletion
   statement: Personal data is deleted when the period its privacy text promises has ended.
   level: advisory
@@ -250,7 +247,7 @@
   owner: privacy
 
 - id: privacy.data-subject-rights
-  statement: People can see, correct, erase and object to their personal data, and the code gives them a way to ask.
+  statement: People can see, correct, erase and object to their personal data, and are told how to ask.
   level: advisory
   since: 1.1.0
   source:
@@ -263,12 +260,12 @@
   decided-by: agent
   applies-when: always
   checked-by: null
-  unchecked-because: No shared command finds the request path in code; an agent reads how a person asks for each right.
-  fixes-by-itself: adds the missing request path and a test that each right is served
+  unchecked-because: No shared command reads how people ask; an agent checks each right is served and people are told how to ask.
+  fixes-by-itself: adds the missing right or tells people the way to ask for it
   owner: privacy
 
 - id: privacy.providers-and-contracts
-  statement: Every provider that receives personal data is named in the privacy text and has a written processing contract.
+  statement: Every provider that receives personal data is named and has a written processing contract.
   level: advisory
   since: 1.1.0
   source:
@@ -278,12 +275,12 @@
   decided-by: person
   applies-when: always
   checked-by: null
-  unchecked-because: Only a person can say the contract is signed; an agent checks the privacy text names each provider.
-  fixes-by-itself: drafts the missing contract and adds the provider to the privacy text
+  unchecked-because: Only a person can say the contract is signed; an agent lists the providers the code sends personal data to.
+  fixes-by-itself: drafts the missing contract and lists every provider that receives personal data
   owner: privacy
 
 - id: privacy.transfers-outside-eu
-  statement: A transfer of personal data outside the EU has a legal basis, and the privacy text names it.
+  statement: A transfer of personal data outside the EU has a legal basis.
   level: advisory
   since: 1.1.0
   source:
@@ -296,11 +293,11 @@
   applies-when: always
   checked-by: null
   unchecked-because: The legal basis and its safeguards are facts outside the code; an agent finds where data goes.
-  fixes-by-itself: drafts the safeguard and its sentence in the privacy text
+  fixes-by-itself: drafts the safeguard for a transfer that leaves the EU
   owner: privacy
 
 - id: privacy.breach-notification
-  statement: A personal data breach is reported to the supervisory authority within 72 hours of becoming known.
+  statement: A personal data breach that may put people at risk is reported to the supervisory authority within 72 hours of becoming known.
   level: advisory
   since: 1.1.0
   source:
@@ -337,10 +334,10 @@
     - Regulation (EU) 2016/679 Article 35
   applies-from:
     - "2018-05-25"
-  decided-by: agent
+  decided-by: person
   applies-when: always
   checked-by: null
-  unchecked-because: No shared command reads assessment records; an agent compares each risky use with its assessment.
+  unchecked-because: Only a person can say the assessment exists; an agent finds each risky use in the code.
   fixes-by-itself: drafts the impact assessment before the processing starts
   owner: privacy
 
@@ -1037,7 +1034,8 @@
     - Regulation (EU) 2024/1689 Article 50
   applies-from:
     - "2026-08-02"
-  decided-by: command
+    - "2026-12-02 for systems already on the market"
+  decided-by: agent
   applies-when: project.has-ai-features
   checked-by: null
   unchecked-because: The disclosure test is planned.
@@ -1071,7 +1069,7 @@
   applies-from:
     - "2027-12-02 for Annex III"
     - "2028-08-02 for Annex I"
-  decided-by: command
+  decided-by: agent
   applies-when: project.has-ai-features
   checked-by: null
   unchecked-because: The generator is planned and runs only for a system a person classed as high risk.
@@ -1088,14 +1086,12 @@
   applies-from:
     - "2027-12-02 for Annex III"
     - "2028-08-02 for Annex I"
-  decided-by: command
+  decided-by: agent
   applies-when: project.has-ai-features
   checked-by: null
   unchecked-because: The logging and override tests are planned.
   fixes-by-itself: null
   owner: ai
-
-# AI Act duties that can be asked today, including the bans added by Regulation (EU) 2026/1744.
 
 - id: ai.prohibited-uses
   statement: No AI system is used for a banned practice, including realistic intimate images without consent and child sexual abuse material.
@@ -1114,7 +1110,7 @@
   owner: ai
 
 - id: ai.literacy
-  statement: People who run or use an AI system understand how it works and the risks it carries.
+  statement: Staff and others who run AI for the organisation get training or guidance that fits their work and the system's risks.
   level: advisory
   since: 1.1.0
   source:
@@ -1124,8 +1120,8 @@
   decided-by: person
   applies-when: project.has-ai-features
   checked-by: null
-  unchecked-because: Training is outside the code; an agent finds where AI runs and a person states what staff learned.
-  fixes-by-itself: drafts the AI literacy note for the staff who run the system
+  unchecked-because: Training or guidance is outside the code; an agent finds where AI runs and a person states what was given.
+  fixes-by-itself: drafts the training or guidance that fits each person's work and the system's risks
   owner: ai
 
 - id: agents.provenance
