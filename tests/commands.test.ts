@@ -58,17 +58,17 @@ function declaredFacts(files: Record<string, string>): string[] {
     .map(([id]) => id);
 }
 
-const aiEng = JSON.parse(helpOf("ai-engineering/src/cli.ts", "--help", "--json")) as { commands: Command[] };
-const webQuality = helpOf("@arcasiles/web-quality/dist/cli.js", "--help");
-const webQualityChecks = [...(webQuality.split("\nChecks\n")[1] ?? "").matchAll(/^ {2}([a-z-]+) {2,}/gm)].map((match) => match[1]);
+interface WebQualityCommand {
+  readonly name: string;
+  readonly flags: readonly { readonly name: string; readonly value?: string }[];
+}
 
-/** Each web-quality flag and how many values its help gives it: `<name>` is one, `<name…>` is several. */
-const webQualityFlags = new Map(
-  [...webQuality.matchAll(/^ {2}(--[a-z]+)(?: <[a-z]+([^>]*)>)? {2,}/gm)].map(([line, flag = "", many]) => [
-    flag,
-    line.includes("<") ? (many === "" ? "one" : "many") : "none",
-  ]),
-);
+const aiEng = JSON.parse(helpOf("ai-engineering/src/cli.ts", "--help", "--json")) as { commands: Command[] };
+const webQualityHelp = helpOf("@arcasiles/web-quality/dist/cli.js", "--help");
+const webQualityChecks = [...(webQualityHelp.split("\nChecks\n")[1] ?? "").matchAll(/^ {2}([a-z-]+) {2,}/gm)].map((match) => match[1]);
+const webQualityCommands = (
+  JSON.parse(helpOf("@arcasiles/web-quality/dist/cli.js", "--help", "--json")) as { commands: readonly WebQualityCommand[] }
+).commands;
 
 const isPlaceholder = (word: string): boolean => /^<[a-z-]+>$/.test(word);
 
@@ -96,12 +96,18 @@ function aiEngProblem(words: readonly string[]): string | null {
 }
 
 function webQualityProblem(words: readonly string[]): string | null {
-  if (words[0] !== "measure" || words[1] !== "<url>") return "web-quality takes: measure <url>";
-  const [target = "", ...options] = words.slice(1).join(" ").split(/ (?=--)/);
-  if (target !== "<url>") return `web-quality measure takes one <url>, not "${target}"`;
+  const [subcommand = "", ...rest] = words;
+  const command = webQualityCommands.find((candidate) => candidate.name === subcommand);
+  if (command === undefined) return "web-quality takes: measure <url> or ready <url>";
+  if (!isPlaceholder(rest[0] ?? "")) return `web-quality takes: ${subcommand} <url>`;
+  const [target = "", ...options] = rest.join(" ").split(/ (?=--)/);
+  if (!isPlaceholder(target) || target.includes(" ")) return `web-quality ${subcommand} takes one <url>, not "${target}"`;
+  // A flag that takes several values spells its placeholder with an ellipsis after the word;
+  // one value is a plain `<word>`, so the word alone decides it without reading the punctuation.
+  const flags = new Map(command.flags.map(({ name, value }) => [name, value === undefined ? "none" : /^<[a-z]+>$/.test(value) ? "one" : "many"]));
   for (const option of options) {
     const [flag = "", ...values] = option.split(" ");
-    const takes = webQualityFlags.get(flag);
+    const takes = flags.get(flag);
     if (takes === undefined) return `web-quality has no flag "${flag}"`;
     if (takes === "none" ? values.length > 0 : values.length === 0 || (takes === "one" && values.length > 1)) {
       return `${flag} takes ${takes === "many" ? "one value or more" : `${takes === "one" ? "one" : "no"} value`}`;
@@ -149,6 +155,11 @@ describe("checked-by", () => {
     ["web-quality measure <url> --tokens <file> <file>", "--tokens takes one value"],
     ["web-quality measure <url> --quiet axe", "--quiet takes no value"],
     ["web-quality measure <url> axe", 'web-quality measure takes one <url>, not "<url> axe"'],
+    ["web-quality ready --profile website-ready.json", "web-quality takes: ready <url>"],
+    ["web-quality ready <url> --profile", "--profile takes one value"],
+    ["web-quality ready <url> --json x", "--json takes no value"],
+    ["web-quality ready <url> --checks axe", 'web-quality has no flag "--checks"'],
+    ["web-quality audit <url>", "web-quality takes: measure <url> or ready <url>"],
     ["gitleaks git", '"gitleaks" is not one of our command lines'],
   ])("refuses a command that does not exist: %s", (command, problem) => {
     expect(commandProblem(command)).toBe(problem);

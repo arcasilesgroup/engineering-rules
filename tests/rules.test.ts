@@ -35,6 +35,8 @@ const CLAUSES: readonly (readonly [cite: string, clause: RegExp])[] = [
   ["Regulation (EU) ", /^(Article \d+(\(\d+\)(\([a-z]\))?)?|Annex [IVX]+( Part [IVX]+ point \d+(\([a-z]\))?)?)$/],
   ["Delegated Regulation (EU) ", /^Article \d+(\(\d+\))?$/],
   ["Directive (EU) ", /^Article \d+(\(\d+\))?$/],
+  ["LSSI ", /^Article \d+(\.\d+)?$/],
+  ["AEPD cookie guide ", /^section \d+(\.\d+)*$/],
 ];
 
 /** Why a citation is not traceable, or null when it names a registered version and a clause. */
@@ -104,7 +106,7 @@ describe("the rule set", () => {
   });
 
   test("keeps a new ISO 27001 rule for projects that say they want ISO 27001", () => {
-    const newIsoRules = rules.filter((rule) => rule.since === release.version && citesIsoControl(rule));
+    const newIsoRules = rules.filter((rule) => rule.since === "1.3.0" && citesIsoControl(rule));
     expect(newIsoRules.length).toBeGreaterThan(0);
     expect(newIsoRules.filter((rule) => rule.level !== "advisory").map((rule) => rule.id)).toEqual([]);
     expect(newIsoRules.filter((rule) => rule["applies-when"] !== "project.wants-iso-27001").map((rule) => rule.id)).toEqual([]);
@@ -134,6 +136,11 @@ describe("the rule set", () => {
 
   test("is listed in the changelog under the version it arrived in", () => {
     expect(readFileSync(join(ROOT, "CHANGELOG.md"), "utf8")).toContain(changelogSection(release));
+  });
+
+  test("each rule added in this version says when it is not needed", () => {
+    const added = rules.filter((rule) => rule.since === release.version);
+    expect(added.filter((rule) => rule["not-needed-when"] === undefined).map((rule) => rule.id)).toEqual([]);
   });
 });
 
@@ -166,10 +173,14 @@ describe("a record that breaks the contract is refused", () => {
   if (law === undefined) throw new Error("the rule set has no law rule");
   const iso = rules.find(citesIsoControl);
   if (iso === undefined) throw new Error("the rule set has no ISO rule");
+  const lssi = rules.find((rule) => rule.source.some((citation) => citation.startsWith("LSSI ")));
+  if (lssi === undefined) throw new Error("the rule set has no LSSI rule");
   const { "unchecked-because": _reason, ...withoutReason } = planned;
   const { "decided-by": _decider, ...withoutDecider } = law;
   const { "applies-from": _dates, ...withoutDates } = law;
   const { "decided-by": _isoDecider, ...isoWithoutDecider } = iso;
+  const { "decided-by": _lssiDecider, ...lssiWithoutDecider } = lssi;
+  const { "applies-from": _lssiDates, ...lssiWithoutDates } = lssi;
 
   test.each<[string, unknown]>([
     ["blocking with no command", { ...planned, level: "blocking" }],
@@ -185,6 +196,8 @@ describe("a record that breaks the contract is refused", () => {
     ["a law rule with no dates", withoutDates],
     ["a law rule with a malformed date", { ...law, "applies-from": ["next May"] }],
     ["an ISO rule with no decision maker", isoWithoutDecider],
+    ["an LSSI rule with no decision maker", lssiWithoutDecider],
+    ["an LSSI rule with no dates", lssiWithoutDates],
   ])("%s", (_name, rule) => {
     expect(schemaProblems({ ...release, rules: [rule] })).not.toEqual([]);
   });

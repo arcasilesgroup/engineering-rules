@@ -77,6 +77,10 @@
           "type": "string",
           "pattern": "^(always|(project|language|iac|cloud|forge|ci)\\.[a-z0-9.-]+)$"
         },
+        "not-needed-when": {
+          "description": "When the rule does not apply to a site, in a few words; `never` when every site needs it.",
+          "$ref": "#/$defs/text"
+        },
         "decided-by": {
           "description": "Who can decide whether a rule that cites a law is kept: a command on facts, an agent on code and texts, or a person on facts outside the code and signatures.",
           "enum": ["command", "agent", "person"]
@@ -121,7 +125,7 @@
             "properties": {
               "source": {
                 "type": "array",
-                "contains": { "type": "string", "pattern": "^(Delegated )?Regulation \\(EU\\) |^Directive \\(EU\\) " }
+                "contains": { "type": "string", "pattern": "^(Delegated )?Regulation \\(EU\\) |^Directive \\(EU\\) |^LSSI " }
               }
             }
           },

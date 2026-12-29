@@ -86,3 +86,11 @@
   title: ENISA Technical Implementation Guidance mapping table for Regulation (EU) 2024/2690, ISO/IEC 27001:2022 control numbers only
   url: https://www.enisa.europa.eu/publications/NIS2-technical-implementation-guidance
   scope: Software part only. These rules cover what code, repository settings and the pipeline can show, not the whole organisation or a certificate.
+- cite: LSSI 34/2002
+  version: "34/2002"
+  title: Ley 34/2002 de servicios de la sociedad de la información y de comercio electrónico
+  url: https://www.boe.es/buscar/act.php?id=BOE-A-2002-13758
+- cite: AEPD cookie guide 2024
+  version: "2024"
+  title: Guía sobre el uso de las cookies
+  url: https://www.aepd.es/guias/guia-cookies.pdf
