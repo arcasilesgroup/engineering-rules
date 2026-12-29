@@ -341,6 +341,118 @@
   fixes-by-itself: drafts the impact assessment before the processing starts
   owner: privacy
 
+# The shared monitoring standard. Each rule cites a legal clause when the law asks for it, or states
+# the group's own reason as a house rule.
+
+- id: privacy.telemetry-secrets
+  statement: Monitoring never sends passwords, sign-in tokens, cookies, Authorization headers, form answers or request bodies.
+  level: advisory
+  since: 1.2.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(f)
+    - Regulation (EU) 2016/679 Article 25(1)
+    - Regulation (EU) 2016/679 Article 32
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  checked-by: null
+  unchecked-because: Each site's production-build test checks what leaves with made-up secrets; no shared command inspects records yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.query-secret-masking
+  statement: Passwords, tokens and signed passes in a query string are masked before a report leaves the site.
+  level: advisory
+  since: 1.2.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(f)
+    - Regulation (EU) 2016/679 Article 32
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  checked-by: null
+  unchecked-because: Each site's production-build test checks the masked query record; no shared command reads query strings yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.telemetry-addresses
+  statement: Error reports keep visitor IP addresses and query strings so failures stay diagnosable.
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: an error without the address or query string is hard to reproduce"
+  applies-when: always
+  checked-by: null
+  unchecked-because: Each site's production-build test checks the address fields kept in a report; no shared command reads them yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.monitoring-notice
+  statement: A site sends no monitoring record until a processor contract is in force and its privacy text covers the site, data, purpose, recipients and retention.
+  level: advisory
+  since: 1.2.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(a)
+    - Regulation (EU) 2016/679 Article 13
+    - Regulation (EU) 2016/679 Article 28
+  applies-from:
+    - "2018-05-25"
+  decided-by: person
+  applies-when: always
+  checked-by: null
+  unchecked-because: A review checks the contract and live privacy text before switching sending on; no shared command reads them yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.monitoring-matches-notice
+  statement: Monitoring collects only what the site's privacy text describes; a site that says it collects nothing gets only uptime checks.
+  level: advisory
+  since: 1.2.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(a)
+    - Regulation (EU) 2016/679 Article 12
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  checked-by: null
+  unchecked-because: A review compares the site's monitoring with its live privacy text; no shared command reads both yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.monitoring-retention
+  statement: Error and performance records expire within 30 days and analytics records within 12 months, as the privacy text states.
+  level: advisory
+  since: 1.2.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(e)
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  checked-by: null
+  unchecked-because: A review compares the provider retention window with the privacy text; no shared command reads it yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: privacy.cookieless-analytics
+  statement: Analytics stores nothing in a visitor's browser unless the site first asks for consent, and cookieless sites keep no visitor profiles.
+  level: advisory
+  since: 1.2.0
+  source:
+    - Regulation (EU) 2016/679 Article 6(1)(a)
+    - Regulation (EU) 2016/679 Article 7
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  checked-by: null
+  unchecked-because: Each site's browser test checks that no cookie or storage is written; no shared command inspects the browser yet.
+  fixes-by-itself: null
+  owner: privacy
+
 # build.* and architecture.* — the compiler and the layers decide.
 
 - id: build.warnings-as-errors
@@ -1195,5 +1307,80 @@
   applies-when: always
   checked-by: null
   unchecked-because: The telemetry check is planned for ai-eng check run.
+  fixes-by-itself: null
+  owner: platform
+
+# Monitoring that every live site carries (the shared monitoring standard). Each rule cites a
+# legal clause when the law asks for it, and states its own reason as a house rule otherwise.
+
+- id: observability.error-reports
+  statement: Every live site sends its errors to Sentry, one project per site, and each report names its environment and version.
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: visitors find unreported errors and leave before anyone fixes them"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: Each live site's production-build test checks that an error arrives; no shared command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: observability.performance-traces
+  statement: Every live site sends Sentry a performance trace for one visit in ten (sample rate 0.1).
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: one visit in ten shows slow pages without storing every visit"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: Each live site's configuration test checks the sampling rate; no shared command checks it yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: observability.server-logs
+  statement: A site with a server sends its warnings and errors to Sentry logs, and keeps information lines with the host.
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: a warning without a record is rediscovered on every repeat"
+  applies-when: project.has-server
+  checked-by: null
+  unchecked-because: Each server site's test checks that warnings and errors arrive; no shared command reads log settings yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: observability.uptime-checks
+  statement: Every live address is checked from outside the site at least every five minutes, and a failed check raises an alert.
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: a site should be reported down before visitors find it down"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: A review checks the scheduled job and its alert test; no shared command verifies uptime monitoring yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: observability.analytics
+  statement: Every live site counts page views and named events in PostHog, told apart by site address; no session recording, heatmap, survey or click capture.
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: page views and named events show use without recording sessions"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: Each live site's browser test checks the page view and browser storage; no shared command checks analytics yet.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: observability.provider-setup
+  statement: Sites share the group's Sentry organisation and PostHog project in the EU, on free plans, with one Sentry project per site.
+  level: advisory
+  since: 1.2.0
+  source:
+    - "house rule: one shared setup keeps every site comparable and inside the free quota"
+  applies-when: project.has-web-ui
+  checked-by: null
+  unchecked-because: A review checks the shared organisation, region and plan; no shared command reads provider settings yet.
   fixes-by-itself: null
   owner: platform
