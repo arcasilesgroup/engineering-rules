@@ -18,6 +18,8 @@ export interface Rule {
   readonly since: string;
   readonly source: readonly string[];
   readonly "applies-when": string;
+  readonly "decided-by"?: "command" | "agent" | "person";
+  readonly "applies-from"?: readonly string[];
   readonly "checked-by": string | null;
   readonly "unchecked-because"?: string;
   readonly "fixes-by-itself": string | null;

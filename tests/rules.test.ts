@@ -9,6 +9,8 @@ import { ROOT, changelogSection, readRelease, schemaProblems } from "../scripts/
 const release = readRelease();
 const { rules, sources } = release;
 const HOUSE_RULE = "house rule: ";
+/** The registered sources that are law: regulations and directives. */
+const LAW = /^(Delegated )?Regulation \(EU\) |^Directive \(EU\) /;
 
 /** How each source numbers its clauses. A new source adds its own line here. */
 const CLAUSES: readonly (readonly [cite: string, clause: RegExp])[] = [
@@ -40,6 +42,17 @@ function citationProblem(citation: string): string | null {
   return clause?.test(citation.slice(source.cite.length + 1)) === true ? null : `names no clause of ${source.cite}`;
 }
 
+/** Why a rule that cites a law lacks its article, who decides it or its date, or null when it has them. */
+function lawProblem(rule: Rule): string | null {
+  const lawCitations = rule.source.filter((citation) => LAW.test(citation));
+  if (lawCitations.length === 0) return null;
+  const missingArticle = lawCitations.find((citation) => citationProblem(citation) !== null);
+  if (missingArticle !== undefined) return `cites no article: ${missingArticle}`;
+  if (!["command", "agent", "person"].includes(rule["decided-by"] ?? "")) return "names no one who can decide it";
+  if (rule["applies-from"] === undefined || rule["applies-from"].length === 0) return "names no date it applies from";
+  return null;
+}
+
 /** Signs that a sentence came out of a standard: its verbs, its quotes, its cross-references. */
 const NORMATIVE_MARKS = /\bshall\b|\bverify that\b|\bexcept for the following\b|\bin accordance with\b|\bpursuant to\b|\breferred to in\b|["“”«»]/i;
 
@@ -56,6 +69,12 @@ describe("each rule", () => {
 describe("the rule set", () => {
   test("has no two rules with one id", () => {
     expect(new Set(rules.map((rule) => rule.id)).size).toBe(rules.length);
+  });
+
+  test("every rule that cites a law names its article, who decides it and when it applies", () => {
+    const lawRules = rules.filter((rule) => rule.source.some((citation) => LAW.test(citation)));
+    expect(lawRules.length).toBeGreaterThan(0);
+    expect(lawRules.filter((rule) => lawProblem(rule) !== null).map((rule) => `${rule.id}: ${lawProblem(rule)}`)).toEqual([]);
   });
 
   test("has at least one rule in every area of the schema", () => {
@@ -116,7 +135,11 @@ describe("a record that breaks the contract is refused", () => {
   const sound = rules.find((rule) => rule.level === "blocking");
   const planned = rules.find((rule) => rule["checked-by"] === null);
   if (sound === undefined || planned === undefined) throw new Error("the rule set has no blocking rule or no planned one");
+  const law = rules.find((rule) => rule.source.some((citation) => LAW.test(citation)));
+  if (law === undefined) throw new Error("the rule set has no law rule");
   const { "unchecked-because": _reason, ...withoutReason } = planned;
+  const { "decided-by": _decider, ...withoutDecider } = law;
+  const { "applies-from": _dates, ...withoutDates } = law;
 
   test.each<[string, unknown]>([
     ["blocking with no command", { ...planned, level: "blocking" }],
@@ -127,8 +150,20 @@ describe("a record that breaks the contract is refused", () => {
     ["an area nobody owns", { ...sound, id: "misc.something" }],
     ["a field nobody documented", { ...sound, severity: "high" }],
     ["a statement long enough to hold a clause", { ...sound, statement: "word ".repeat(40) }],
+    ["a law rule with no decision maker", withoutDecider],
+    ["a law rule with an unknown decision maker", { ...law, "decided-by": "nobody" }],
+    ["a law rule with no dates", withoutDates],
+    ["a law rule with a malformed date", { ...law, "applies-from": ["next May"] }],
   ])("%s", (_name, rule) => {
     expect(schemaProblems({ ...release, rules: [rule] })).not.toEqual([]);
+  });
+
+  test.each([
+    ["a law rule with no article", { ...law, source: ["Regulation (EU) 2016/679"] }],
+    ["a law rule with no decision maker", withoutDecider],
+    ["a law rule with an unknown decision maker", { ...law, "decided-by": "nobody" }],
+  ])("the law guard refuses %s", (_name, rule) => {
+    expect(lawProblem(rule as Rule)).toBeString();
   });
 
   test.each([

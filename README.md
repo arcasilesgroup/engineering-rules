@@ -40,6 +40,8 @@ axe-rules: [color-contrast]
 | `since` | The version the rule arrived in |
 | `source` | The clause of a registered source, with its version, or `house rule:` and its reason |
 | `applies-when` | `always`, or a fact that `ai-eng detect` prints |
+| `decided-by` | Who can decide whether a rule that cites a law is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
+| `applies-from` | The ISO dates when a law's duty starts to apply: one date, or one per class when the law sets two |
 | `checked-by` | The published command that checks the rule, or `null` while there is none |
 | `unchecked-because` | Only when `checked-by` is `null`: what is missing, or who judges the rule meanwhile |
 | `fixes-by-itself` | The repair the platform is designed to offer, or `null`. It does not say a release already offers it |
@@ -48,6 +50,9 @@ axe-rules: [color-contrast]
 | `ahead-of-legal-baseline` | `true` when the rule asks for more than EN 301 549 V3.2.1, which maps to WCAG 2.1 |
 
 `<url>` and `<file>` in a command stand for the project's own values.
+
+A rule that cites a regulation or directive names its article in `source`, says who can decide it in
+`decided-by`, and gives the dates its duty applies from in `applies-from`.
 
 ## Blocking rules have a command
 
