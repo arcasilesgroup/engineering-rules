@@ -76,3 +76,13 @@
   version: 2024/2853
   title: Product Liability Directive
   url: https://eur-lex.europa.eu/eli/dir/2024/2853/oj
+- cite: Commission Implementing Regulation (EU) 2024/2690
+  version: 2024/2690
+  title: Annex on technical and methodological requirements for cybersecurity risk-management measures
+  url: https://eur-lex.europa.eu/eli/reg_impl/2024/2690/oj
+  scope: Software part only. These rules cover what code, repository settings and the pipeline can show, not the whole organisation or a certificate.
+- cite: ENISA Technical Implementation Guidance mapping table v1.2
+  version: "1.2"
+  title: ENISA Technical Implementation Guidance mapping table for Regulation (EU) 2024/2690, ISO/IEC 27001:2022 control numbers only
+  url: https://www.enisa.europa.eu/publications/NIS2-technical-implementation-guidance
+  scope: Software part only. These rules cover what code, repository settings and the pipeline can show, not the whole organisation or a certificate.

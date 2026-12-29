@@ -39,8 +39,8 @@ axe-rules: [color-contrast]
 | `level` | `blocking` stops the change. `advisory` reports and stops nothing |
 | `since` | The version the rule arrived in |
 | `source` | The clause of a registered source, with its version, or `house rule:` and its reason |
-| `applies-when` | `always`, or a fact that `ai-eng detect` prints |
-| `decided-by` | Who can decide whether a rule that cites a law is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
+| `applies-when` | `always`, a fact that `ai-eng detect` prints, or `project.wants-iso-27001`, declared by a project that wants ISO 27001 rules |
+| `decided-by` | Who can decide whether a rule that cites a law or an ISO 27001 control is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
 | `applies-from` | The ISO date when a law's duty starts to apply, followed by what it covers when the law sets more than one |
 | `checked-by` | The published command that checks the rule, or `null` while there is none |
 | `unchecked-because` | Only when `checked-by` is `null`: what is missing, or who judges the rule meanwhile |
@@ -53,6 +53,14 @@ axe-rules: [color-contrast]
 
 A rule that cites a regulation or directive names its article in `source`, says who can decide it in
 `decided-by`, and gives the dates its duty applies from in `applies-from`.
+
+A rule that cites an ISO 27001:2022 control number keeps our own wording from a point of the Annex of
+Commission Implementing Regulation (EU) 2024/2690, cites that point and the control number from ENISA's
+Technical Implementation Guidance mapping table v1.2, and names ENISA. It says who decides it in
+`decided-by`, and its sources state that they cover the software part only. A new such rule applies
+only where a project says it wants ISO 27001, by declaring `[facts] "project.wants-iso-27001" = true`
+in `.ai-engineering/config.toml`. An existing rule that already answers a control keeps its own
+`applies-when` and adds the control number as a source.
 
 ## Blocking rules have a command
 
@@ -95,7 +103,8 @@ How a rule changes over time:
 
 `data/sources.yaml` registers every standard, law or tool a rule may cite, with the version it was read at.
 Rules point at a clause and never copy it. A standard's own text belongs to its publisher, so read it
-there.
+there. A source may carry a `scope` that narrows what citations of it cover; the two ISO 27001 sources
+state that they cover the software part only.
 
 ## Change a rule
 

@@ -3,6 +3,16 @@
 Generated from the rule records with `bun run changelog`. What each kind of change does to the
 version is in the README, under Versions.
 
+## 1.3.0
+
+### New advisory rules (5)
+
+- `security.access-rights`: Each role, token and pipeline job gets only the access its work needs, and access no longer needed is removed.
+- `security.privileged-access`: Administration access uses separate accounts with only the rights needed and a second sign-in factor.
+- `security.audit-log`: The application logs sign-in, permission changes and privileged actions, and keeps the log safe from change and loss.
+- `security.vulnerability-handling`: A reported or scanned security fault is recorded, given a severity, and fixed or accepted with a written reason before release.
+- `release.change-control`: A change to the main branch is described in its request, passes the required checks, and an emergency change records why it skipped them.
+
 ## 1.2.0
 
 ### New advisory rules (13)
