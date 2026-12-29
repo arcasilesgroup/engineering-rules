@@ -1162,6 +1162,183 @@
   fixes-by-itself: null
   owner: design-system
 
+# web.* — what every website starts with, beyond the monitoring rules of ENR-3.
+# Monitoring (errors, logs, watched, visits) is observability.* and privacy.*; accessibility is the
+# blocking web.* rules above. These rules add the other points of the website standard.
+
+- id: web.search-visible
+  statement: A public page carries its title, description, canonical link, language, share picture and structured data; robots.txt, a full sitemap and a real 404 answer.
+  level: advisory
+  since: 1.4.0
+  source:
+    - "house rule: a page that hides what it says is read wrongly by search engines"
+  applies-when: project.has-web-ui
+  not-needed-when: private site that no search engine should list
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: platform
+
+- id: web.ai-answers
+  statement: A public site publishes llms.txt, allows answer crawlers, and keeps its main text readable without scripts.
+  level: advisory
+  since: 1.4.0
+  source:
+    - "house rule: people ask AI assistants, which read a page as crawlers do"
+  applies-when: project.has-web-ui
+  not-needed-when: private site that no answer engine should read
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: platform
+
+- id: web.agent-surface
+  statement: A site with a tool, API or MCP server follows the ten rules of axi.md, and its own contract test proves it.
+  level: advisory
+  since: 1.4.0
+  source:
+    - "house rule: an agent can use a site only when its answers and errors are predictable"
+  applies-when: project.has-web-ui
+  not-needed-when: site that only has pages
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: platform
+
+- id: web.security-headers
+  statement: Every response carries HSTS, a content security policy, nosniff, a referrer policy and a permissions policy.
+  level: advisory
+  since: 1.4.0
+  source:
+    - Regulation (EU) 2016/679 Article 32
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: project.has-web-ui
+  not-needed-when: never
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: security
+
+- id: web.privacy-text
+  statement: Every page links a privacy text that names the site, its owner, each provider, what is kept and how long, and what the site really does.
+  level: advisory
+  since: 1.4.0
+  source:
+    - Regulation (EU) 2016/679 Article 13
+    - Regulation (EU) 2016/679 Article 14
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: project.has-web-ui
+  not-needed-when: never; one line when the site collects nothing
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: privacy
+
+- id: web.cookie-choice
+  statement: Nothing optional is stored in a visitor's browser and nothing from another company loads before the visitor agrees; refusing is as easy as accepting.
+  level: advisory
+  since: 1.4.0
+  source:
+    - LSSI 34/2002 Article 22.2
+    - Regulation (EU) 2016/679 Article 4(11)
+    - Regulation (EU) 2016/679 Article 7
+  applies-from:
+    - "2002-10-12 for LSSI"
+    - "2018-05-25 for GDPR"
+  decided-by: agent
+  applies-when: project.has-web-ui
+  not-needed-when: site that stores nothing optional and loads nothing from other companies
+  checked-by: null
+  unchecked-because: web-quality ready reports the cookies point as not proven; its browser check belongs to the cookie-kit part.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: web.cookie-banner
+  statement: A cookie banner shows Accept all, Only necessary and Configure on its first screen, with the first two the same size, colour and shape and nothing ticked.
+  level: advisory
+  since: 1.4.0
+  source:
+    - LSSI 34/2002 Article 22.2
+    - Regulation (EU) 2016/679 Article 7(3)
+    - AEPD cookie guide 2024 section 3.2.3
+  applies-from:
+    - "2002-10-12 for LSSI"
+    - "2018-05-25 for GDPR"
+  decided-by: agent
+  applies-when: project.has-web-ui
+  not-needed-when: site that stores nothing optional and loads nothing from other companies
+  checked-by: null
+  unchecked-because: web-quality ready reports the cookies point as not proven; the cookie-kit browser check will press each button and compare what loads.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: web.cookie-page
+  statement: The cookie page lists every record the site keeps in the browser, with its owner, purpose and duration, matching what a browser finds.
+  level: advisory
+  since: 1.4.0
+  source:
+    - LSSI 34/2002 Article 22.2
+    - AEPD cookie guide 2024 section 3.1.1
+  applies-from:
+    - "2002-10-12"
+  decided-by: agent
+  applies-when: project.has-web-ui
+  not-needed-when: site that keeps nothing in the browser
+  checked-by: null
+  unchecked-because: web-quality ready reports the cookies point as not proven; the cookie-kit browser check will compare the page with what the browser stores.
+  fixes-by-itself: null
+  owner: privacy
+
+- id: web.backup-restore
+  statement: A site that keeps data keeps a daily copy in a second place, and one restore has been proven.
+  level: advisory
+  since: 1.4.0
+  source:
+    - Regulation (EU) 2016/679 Article 32
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: project.has-web-ui
+  not-needed-when: site that keeps no data
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: privacy
+
+- id: web.version-live
+  statement: The live site names the version it runs, and that version equals main.
+  level: advisory
+  since: 1.4.0
+  source:
+    - "house rule: visitors and the team see which change is live and which one is not"
+  applies-when: project.has-web-ui
+  not-needed-when: never
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: platform
+
+- id: web.checks-before-publish
+  statement: The project's tests run on every change to main before it is published.
+  level: advisory
+  since: 1.4.0
+  source:
+    - "house rule: a change that no test ran on should not reach visitors"
+  applies-when: project.has-web-ui
+  not-needed-when: never
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: quality
+
+- id: web.written-steps
+  statement: The project's runbook names how to publish, go back, repair, and who is told.
+  level: advisory
+  since: 1.4.0
+  source:
+    - "house rule: the person on call may never have seen the site"
+  applies-when: project.has-web-ui
+  not-needed-when: never
+  checked-by: web-quality ready <url> --profile website-ready.json --repo .
+  fixes-by-itself: null
+  owner: docs
+
 # ai.* and agents.* — AI systems in the product, and agents that write the code.
 
 - id: ai.declaration

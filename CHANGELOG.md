@@ -3,6 +3,23 @@
 Generated from the rule records with `bun run changelog`. What each kind of change does to the
 version is in the README, under Versions.
 
+## 1.4.0
+
+### New advisory rules (12)
+
+- `web.search-visible`: A public page carries its title, description, canonical link, language, share picture and structured data; robots.txt, a full sitemap and a real 404 answer.
+- `web.ai-answers`: A public site publishes llms.txt, allows answer crawlers, and keeps its main text readable without scripts.
+- `web.agent-surface`: A site with a tool, API or MCP server follows the ten rules of axi.md, and its own contract test proves it.
+- `web.security-headers`: Every response carries HSTS, a content security policy, nosniff, a referrer policy and a permissions policy.
+- `web.privacy-text`: Every page links a privacy text that names the site, its owner, each provider, what is kept and how long, and what the site really does.
+- `web.cookie-choice`: Nothing optional is stored in a visitor's browser and nothing from another company loads before the visitor agrees; refusing is as easy as accepting.
+- `web.cookie-banner`: A cookie banner shows Accept all, Only necessary and Configure on its first screen, with the first two the same size, colour and shape and nothing ticked.
+- `web.cookie-page`: The cookie page lists every record the site keeps in the browser, with its owner, purpose and duration, matching what a browser finds.
+- `web.backup-restore`: A site that keeps data keeps a daily copy in a second place, and one restore has been proven.
+- `web.version-live`: The live site names the version it runs, and that version equals main.
+- `web.checks-before-publish`: The project's tests run on every change to main before it is published.
+- `web.written-steps`: The project's runbook names how to publish, go back, repair, and who is told.
+
 ## 1.3.0
 
 ### New advisory rules (5)

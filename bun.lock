@@ -5,7 +5,7 @@
     "": {
       "name": "@arcasiles/engineering-rules",
       "devDependencies": {
-        "@arcasiles/web-quality": "1.1.0",
+        "@arcasiles/web-quality": "1.4.0",
         "@types/bun": "1.4.5",
         "ai-engineering": "5.1.0",
         "ajv": "8.20.0",
@@ -16,7 +16,7 @@
     },
   },
   "packages": {
-    "@arcasiles/web-quality": ["@arcasiles/web-quality@1.1.0", "", { "dependencies": { "axe-core": "4.14.1", "playwright-core": "1.66.0" }, "bin": { "web-floor": "dist/cli.js", "web-quality": "dist/cli.js" } }, "sha512-35s9XITV/HL6Xt/6K1/5qC2I/7vYA8mPXhFtIEVqmbA7NCrrlx6F1Tw2vlGdNPBnD+ntiDnbjEp2GM4A7NEmIQ=="],
+    "@arcasiles/web-quality": ["@arcasiles/web-quality@1.4.0", "", { "dependencies": { "axe-core": "4.14.1", "playwright-core": "1.66.0" }, "bin": { "web-floor": "dist/cli.js", "web-quality": "dist/cli.js" } }, "sha512-/j8YbdsqSLUB7+UpUh4Rov76090nhsAbx8Pze2roG3k4eBxqM8m9RGQLQXMYB6rehJn6Fv/81VSt1ItVcAVv6g=="],
 
     "@clack/core": ["@clack/core@1.4.3", "", { "dependencies": { "fast-wrap-ansi": "^0.2.0", "sisteransi": "^1.0.5" } }, "sha512-/kr3UWNtdJfxZtPgDqUOmG2pvwlmcLGheex5yiZKdwbzZJxhV+HMNR9QNmyY5cGwTNV6LrR7Jtp+KjhUAP1qBQ=="],
 

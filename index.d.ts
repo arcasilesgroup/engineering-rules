@@ -19,6 +19,7 @@ export interface Rule {
   readonly since: string;
   readonly source: readonly string[];
   readonly "applies-when": string;
+  readonly "not-needed-when"?: string;
   readonly "decided-by"?: "command" | "agent" | "person";
   readonly "applies-from"?: readonly string[];
   readonly "checked-by": string | null;

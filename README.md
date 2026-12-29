@@ -40,6 +40,7 @@ axe-rules: [color-contrast]
 | `since` | The version the rule arrived in |
 | `source` | The clause of a registered source, with its version, or `house rule:` and its reason |
 | `applies-when` | `always`, a fact that `ai-eng detect` prints, or `project.wants-iso-27001`, declared by a project that wants ISO 27001 rules |
+| `not-needed-when` | When the rule does not apply to a site, in a few words; `never` when every site needs it |
 | `decided-by` | Who can decide whether a rule that cites a law or an ISO 27001 control is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
 | `applies-from` | The ISO date when a law's duty starts to apply, followed by what it covers when the law sets more than one |
 | `checked-by` | The published command that checks the rule, or `null` while there is none |
@@ -51,8 +52,8 @@ axe-rules: [color-contrast]
 
 `<url>` and `<file>` in a command stand for the project's own values.
 
-A rule that cites a regulation or directive names its article in `source`, says who can decide it in
-`decided-by`, and gives the dates its duty applies from in `applies-from`.
+A rule that cites a law names its article in `source`, says who can decide it in `decided-by`, and
+gives the dates its duty applies from in `applies-from`.
 
 A rule that cites an ISO 27001:2022 control number keeps our own wording from a point of the Annex of
 Commission Implementing Regulation (EU) 2024/2690, cites that point and the control number from ENISA's
