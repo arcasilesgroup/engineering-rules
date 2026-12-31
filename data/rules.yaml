@@ -17,7 +17,7 @@
     - "house rule: two writers in one checkout lose work"
   applies-when: always
   checked-by: null
-  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  unchecked-because: No published command checks this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -29,7 +29,7 @@
     - "house rule: the person answers for what reaches the main branch"
   applies-when: always
   checked-by: null
-  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  unchecked-because: No published command checks this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -41,7 +41,7 @@
     - "house rule: deleted work that was never merged cannot be recovered"
   applies-when: always
   checked-by: null
-  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  unchecked-because: No published command checks this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -53,7 +53,7 @@
     - "house rule: one voice keeps decisions in one place"
   applies-when: always
   checked-by: null
-  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  unchecked-because: No published command checks this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -65,7 +65,7 @@
     - "house rule: a false pass hides the defect it was meant to find"
   applies-when: always
   checked-by: null
-  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  unchecked-because: No published command checks this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -79,7 +79,7 @@
     - "house rule: a reader who stops after one line still knows the result"
   applies-when: always
   checked-by: null
-  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  unchecked-because: No published message check covers this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -91,7 +91,7 @@
     - "house rule: two questions in one message get one answer"
   applies-when: always
   checked-by: null
-  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  unchecked-because: No published message check covers this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -103,7 +103,7 @@
     - "house rule: a bare number cannot be opened from a phone"
   applies-when: always
   checked-by: null
-  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  unchecked-because: No published message check covers this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -115,7 +115,7 @@
     - "house rule: a long message is skimmed and its decision is missed"
   applies-when: always
   checked-by: null
-  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  unchecked-because: No published message check covers this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -127,7 +127,7 @@
     - "house rule: internal words make the reader translate before deciding"
   applies-when: always
   checked-by: null
-  unchecked-because: The message-lint component of Agent Orchestrator is to check it; it is not published yet.
+  unchecked-because: No published message check covers this rule yet.
   fixes-by-itself: null
   owner: platform
 
@@ -1479,7 +1479,7 @@
     - "OWASP Top 10 for LLM Applications 2025 LLM06"
   applies-when: always
   checked-by: null
-  unchecked-because: Agent Orchestrator is to enforce it; no published command checks it yet.
+  unchecked-because: No published command checks this rule yet.
   fixes-by-itself: null
   owner: security
 
