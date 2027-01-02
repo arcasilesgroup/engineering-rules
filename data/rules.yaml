@@ -219,19 +219,21 @@
   owner: privacy
 
 - id: privacy.data-changes
-  statement: A change to stored, logged or tracked personal data updates the data inventory in the same pull request.
+  statement: Personal data changes update the inventory in the same PR; from 18 January 2027, under 1,000 people record only high-risk or core data protection officer uses.
   level: advisory
   since: 1.0.0
   source:
     - Regulation (EU) 2016/679 Article 25
     - Regulation (EU) 2016/679 Article 30
+    - Regulation (EU) 2026/2835 Article 1(2)
     - Regulation (EU) 2016/679 Article 35
   applies-from:
     - "2018-05-25"
+    - "2027-01-18 for the exemption under 1,000 people"
   decided-by: command
   applies-when: always
   checked-by: null
-  unchecked-because: The schema, logger and analytics diff detector is planned.
+  unchecked-because: The diff detector is planned; privacy.processing-record has a person decide the record exemption.
   fixes-by-itself: updates the inventory and drafts the impact-assessment checklist when one is needed
   owner: privacy
 
@@ -249,6 +251,41 @@
   checked-by: null
   unchecked-because: No published command compares the promised period with the code that deletes; an agent reads both.
   fixes-by-itself: deletes the records when the promised period ends, or drafts the promise the code keeps
+  owner: privacy
+
+- id: privacy.retention-periods
+  statement: A privacy text says how long each kind of personal data is kept, or the criteria that set that period.
+  level: advisory
+  since: 1.5.0
+  source:
+    - Regulation (EU) 2016/679 Article 13(2)(a)
+    - Regulation (EU) 2016/679 Article 14(2)(a)
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  not-needed-when: project that handles no personal data
+  checked-by: null
+  unchecked-because: No published command reads a privacy text against the data kept; an agent compares them.
+  fixes-by-itself: drafts the missing period or criteria for each kind of data
+  owner: privacy
+
+- id: privacy.true-providers-and-places
+  statement: What a privacy text says about providers and the places data goes is true of the running system.
+  level: advisory
+  since: 1.5.0
+  source:
+    - Regulation (EU) 2016/679 Article 5(1)(a)
+    - Regulation (EU) 2016/679 Article 13(1)
+    - Regulation (EU) 2016/679 Article 14(1)
+  applies-from:
+    - "2018-05-25"
+  decided-by: agent
+  applies-when: always
+  not-needed-when: project that publishes no privacy text
+  checked-by: null
+  unchecked-because: An agent compares the text with the code; signatures belong to privacy.providers-and-contracts.
+  fixes-by-itself: corrects the text to name the providers and places that receive the data
   owner: privacy
 
 - id: privacy.data-subject-rights
@@ -319,17 +356,19 @@
   owner: privacy
 
 - id: privacy.processing-record
-  statement: A record of the personal data uses exists, names each purpose, and stays current.
+  statement: A current record names each data use and purpose; from 18 January 2027, under 1,000 people, only high-risk or core uses needing a data protection officer.
   level: advisory
   since: 1.1.0
   source:
     - Regulation (EU) 2016/679 Article 30
+    - Regulation (EU) 2026/2835 Article 1(2)
   applies-from:
     - "2018-05-25"
+    - "2027-01-18 for the exemption under 1,000 people"
   decided-by: person
   applies-when: always
   checked-by: null
-  unchecked-because: Only a person can say the record exists; an agent lists the uses the code shows.
+  unchecked-because: Only a person can say the record exists or the exemption applies; an agent lists the uses the code shows.
   fixes-by-itself: drafts the record of uses from the data the code keeps
   owner: privacy
 
