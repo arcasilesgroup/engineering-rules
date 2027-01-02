@@ -158,6 +158,7 @@ describe("the rule set", () => {
       expect(rule.statement).toContain("1,000");
       expect(rule.statement).toMatch(/high[- ]risk/);
       expect(rule.statement).toContain("data protection officer");
+      expect(rule.statement).toContain("core");
     }
   });
 
@@ -187,6 +188,7 @@ describe("the rule set", () => {
       "Regulation (EU) 2016/679 Article 13(1)",
       "Regulation (EU) 2016/679 Article 14(1)",
     ]);
+    expect(truthful?.statement).toContain("providers and the places data goes is true");
   });
 });
 

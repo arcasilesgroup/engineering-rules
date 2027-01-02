@@ -219,7 +219,7 @@
   owner: privacy
 
 - id: privacy.data-changes
-  statement: A personal data change updates the inventory in its PR; from 18 January 2027, under 1,000 people record only high-risk or data protection officer uses.
+  statement: Personal data changes update the inventory in the same PR; from 18 January 2027, under 1,000 people record only high-risk or core data protection officer uses.
   level: advisory
   since: 1.0.0
   source:
@@ -233,7 +233,7 @@
   decided-by: command
   applies-when: always
   checked-by: null
-  unchecked-because: The schema, logger and analytics diff detector is planned.
+  unchecked-because: The diff detector is planned; privacy.processing-record has a person decide the record exemption.
   fixes-by-itself: updates the inventory and drafts the impact-assessment checklist when one is needed
   owner: privacy
 
@@ -271,7 +271,7 @@
   owner: privacy
 
 - id: privacy.true-providers-and-places
-  statement: What a privacy text says about providers, their contracts and the places data goes is true of the running system.
+  statement: What a privacy text says about providers and the places data goes is true of the running system.
   level: advisory
   since: 1.5.0
   source:
@@ -284,7 +284,7 @@
   applies-when: always
   not-needed-when: project that publishes no privacy text
   checked-by: null
-  unchecked-because: An agent compares the text with the code; only a person can confirm what a provider signed.
+  unchecked-because: An agent compares the text with the code; signatures belong to privacy.providers-and-contracts.
   fixes-by-itself: corrects the text to name the providers and places that receive the data
   owner: privacy
 
@@ -356,7 +356,7 @@
   owner: privacy
 
 - id: privacy.processing-record
-  statement: A current record names each data use and its purpose; under 1,000 people, from 18 January 2027, only high-risk or data protection officer uses need it.
+  statement: A current record names each data use and purpose; from 18 January 2027, under 1,000 people, only high-risk or core uses needing a data protection officer.
   level: advisory
   since: 1.1.0
   source:

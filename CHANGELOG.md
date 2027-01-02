@@ -8,7 +8,7 @@ version is in the README, under Versions.
 ### New advisory rules (2)
 
 - `privacy.retention-periods`: A privacy text says how long each kind of personal data is kept, or the criteria that set that period.
-- `privacy.true-providers-and-places`: What a privacy text says about providers, their contracts and the places data goes is true of the running system.
+- `privacy.true-providers-and-places`: What a privacy text says about providers and the places data goes is true of the running system.
 
 ### Changed
 
