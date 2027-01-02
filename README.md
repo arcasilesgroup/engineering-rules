@@ -36,12 +36,14 @@ axe-rules: [color-contrast]
 |---|---|
 | `id` | The area and the name. It is also the id of the check, and it never changes |
 | `statement` | What the rule asks for, in one sentence of our own |
-| `level` | `blocking` stops the change. `advisory` reports and stops nothing |
+| `level` | `blocking` stops the change. `advisory` reports and stops no change |
 | `since` | The version the rule arrived in |
 | `source` | The clause of a registered source, with its version, or `house rule:` and its reason |
 | `applies-when` | `always`, a fact that `ai-eng detect` prints, or `project.wants-iso-27001`, declared by a project that wants ISO 27001 rules |
-| `not-needed-when` | When the rule does not apply to a site, in a few words; `never` when every site needs it |
-| `decided-by` | Who can decide whether a rule that cites a law or an ISO 27001 control is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
+| `not-needed-when` | When the rule does not apply to a site or project, in a few words; `never` when every one needs it |
+| `decided-by` | Who can decide whether a rule that cites a law or an ISO 27001 control, or names `kinds`, is kept: `command` on facts, `agent` on code and texts, or `person` on facts outside the code and signatures |
+| `kinds` | The kinds of project a delivery rule covers: `website`, `app`, `package`, `tool` |
+| `holds-release` | `true` when a release does not go out while the rule is not kept |
 | `applies-from` | The ISO date when a law's duty starts to apply, followed by what it covers when the law sets more than one |
 | `checked-by` | The published command that checks the rule, or `null` while there is none |
 | `unchecked-because` | Only when `checked-by` is `null`: what is missing, or who judges the rule meanwhile |
@@ -63,6 +65,20 @@ only where a project says it wants ISO 27001, by declaring `[facts] "project.wan
 in `.ai-engineering/config.toml`. An existing rule that already answers a control keeps its own
 `applies-when` and adds the control number as a source.
 
+## The delivery standard
+
+The rules with `kinds` say what a website, an app, a package and a tool need to be delivered well.
+Each says in `decided-by` whether a command can check it, and in `checked-by` which published one
+does. None has one yet. The website rules under `web.*` stay the detail for a website.
+
+What the standard may stop:
+
+- A written rule guides and never stops a change.
+- A failed check holds the merge.
+- A release does not go out while a rule with `holds-release` is not kept: its notes, its tests on
+  the released commit, its way back and its check after release. A project may set one aside with an
+  exception that gives a reason and an end date.
+
 ## Blocking rules have a command
 
 A blocking rule always names a command that exists. The tests ask the published `ai-engineering` and
@@ -78,7 +94,8 @@ and which fail. A patch never changes that for any project.
 |---|---|---|
 | A new blocking rule, or an advisory rule made blocking | major | It can turn a green project red |
 | A rule removed, or a field removed or renamed | major | Something that reads the rule stops working |
-| A new advisory rule, or a new optional field | minor | It reports and stops nothing |
+| A new advisory rule, or a new optional field | minor | It stops no change |
+| `holds-release` added to a rule that a published command already checks | major | It can stop a release that passed |
 | A fix to a blocking rule's detection that can make a passing project fail | major | It can turn a green project red, even when the new result is the right one |
 | A fix to a blocking rule's detection that only lets more projects pass, or a blocking rule made advisory | minor | Results change, and no green project turns red |
 | Any other fix to a rule's command, wording or source | patch | Every project that passed still passes, and every one that failed still fails |

@@ -570,11 +570,13 @@
   owner: security
 
 - id: quality.test-first
-  statement: A change to tested source code adds or changes a test.
+  statement: A change to tested code adds or changes a test; a fault is reproduced first, its repair's test fails without it and its commit names the report.
   level: advisory
   since: 1.0.0
   source:
     - "house rule: a test written first proves the change does what was asked"
+  decided-by: agent
+  kinds: [website, app, package, tool]
   applies-when: always
   checked-by: null
   unchecked-because: The diff check is planned; whether the test is a good one stays with the reviewer.
@@ -690,7 +692,7 @@
   owner: security
 
 - id: supply-chain.ci-hardening
-  statement: Workflows pin each action to a commit, ask for the fewest permissions and pass the workflow linters.
+  statement: Workflows pin each outside action to a commit hash, ask for the fewest permissions and pass the workflow linters.
   level: advisory
   since: 1.0.0
   source:
@@ -700,6 +702,7 @@
     - Commission Implementing Regulation (EU) 2024/2690 Annex point 11.2.2
     - ENISA Technical Implementation Guidance mapping table v1.2 A.5.18
   decided-by: command
+  kinds: [website, app, package, tool]
   applies-when: ci.github-actions
   checked-by: null
   unchecked-because: actionlint and zizmor are the planned tools and no published ai-eng command runs them.
@@ -726,7 +729,7 @@
   owner: security
 
 - id: release.vulnerability-disclosure
-  statement: A project says how to report a vulnerability and which versions still receive fixes.
+  statement: A project names one place to report faults, vulnerabilities included, and says which versions still receive fixes.
   level: advisory
   since: 1.0.0
   source:
@@ -738,9 +741,10 @@
   applies-from:
     - "2027-12-11"
   decided-by: command
+  kinds: [website, app, package, tool]
   applies-when: always
   checked-by: null
-  unchecked-because: The file check is planned for ai-eng check run.
+  unchecked-because: The file check is planned for ai-eng check run; the cited law asks only for the part about vulnerabilities.
   fixes-by-itself: drafts SECURITY.md and security.txt
   owner: security
 
@@ -1728,3 +1732,176 @@
   unchecked-because: No shared command reads change descriptions and required checks; an agent checks the request and pipeline.
   fixes-by-itself: describes the change, runs the required checks and records any skipped step
   owner: release
+
+# The delivery standard: what a website, an app, a package and a tool need to be delivered well.
+# `kinds` names them. Three of its rules extend ones above: quality.test-first,
+# release.vulnerability-disclosure and supply-chain.ci-hardening.
+
+- id: release.own-version
+  statement: A project numbers each release with its own version, not that of the code it is built on.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: a fault must name the build it came from"
+  decided-by: command
+  kinds: [website, app, package, tool]
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run, which no published release has yet.
+  fixes-by-itself: null
+  owner: release
+
+- id: release.commit-form
+  statement: Every commit on the main branch follows one written form.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: one form lets a person and a command read the history"
+  decided-by: command
+  kinds: [website, app, package, tool]
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run, which no published release has yet.
+  fixes-by-itself: null
+  owner: release
+
+- id: release.notes
+  statement: A release publishes written notes, with one for each change people notice.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: people must know what changed before they take it"
+  decided-by: command
+  kinds: [website, app, package, tool]
+  holds-release: true
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run; whether each change people notice has its note stays with review.
+  fixes-by-itself: null
+  owner: release
+
+- id: release.tested-commit
+  statement: A release is tested, then released from the same commit.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: code that changed after the test was never tested"
+  decided-by: command
+  kinds: [website, app, package, tool]
+  holds-release: true
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run, which no published release has yet.
+  fixes-by-itself: null
+  owner: release
+
+- id: release.files-never-replaced
+  statement: A published file is never replaced; a repair is published as a new version.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: two different files under one version cannot be told apart"
+  decided-by: agent
+  kinds: [app, package, tool]
+  applies-when: always
+  not-needed-when: project that publishes no file
+  checked-by: null
+  unchecked-because: No shared command compares published files; an agent reads the release steps.
+  fixes-by-itself: null
+  owner: release
+
+- id: release.way-back
+  statement: A release has a written way back to the version before, tried once, with the data where there is any.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: a way back nobody tried may fail when it is needed"
+  decided-by: agent
+  kinds: [website, app, package, tool]
+  holds-release: true
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run to find the written step; an agent reads the proof it was tried.
+  fixes-by-itself: null
+  owner: release
+
+- id: release.live-check
+  statement: Right after each release, a check proves that what people get works.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: a release can pass its tests and still fail where people use it"
+  decided-by: agent
+  kinds: [website, app, package, tool]
+  holds-release: true
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run to find the step; an agent reads what it proves.
+  fixes-by-itself: null
+  owner: release
+
+- id: quality.urgent-fault
+  statement: A fault is urgent only when it stops a person, touches security or privacy, or holds a release.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: when everything is urgent nothing comes first"
+  decided-by: agent
+  kinds: [website, app, package, tool]
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: An agent judges each fault; no command can weigh its harm.
+  fixes-by-itself: null
+  owner: quality
+
+- id: quality.flaky-tests
+  statement: A test that fails sometimes has a named owner, and no retry hides its failure.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: a retried failure is a defect nobody looks at"
+  decided-by: agent
+  kinds: [website, app, package, tool]
+  applies-when: always
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run to find retry settings; an agent checks each such test has an owner.
+  fixes-by-itself: null
+  owner: quality
+
+- id: build.check-time
+  statement: Checks have a time limit, cancel older runs and run once per change; a private project names its monthly GitHub ceiling.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: unbounded and repeated runs use up the paid time"
+  decided-by: command
+  kinds: [website, app, package, tool]
+  applies-when: ci.github-actions
+  not-needed-when: never
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run, which no published release has yet.
+  fixes-by-itself: null
+  owner: platform
+
+- id: supply-chain.package-wait
+  statement: A new version of a package waits three days before the project takes it.
+  level: advisory
+  since: 1.6.0
+  source:
+    - "house rule: a harmful release is often withdrawn within days"
+  decided-by: command
+  kinds: [website, app, package, tool]
+  applies-when: always
+  not-needed-when: project with no outside package
+  checked-by: null
+  unchecked-because: Planned for ai-eng check run to read the package manager setting.
+  fixes-by-itself: null
+  owner: security
