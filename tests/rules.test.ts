@@ -142,6 +142,52 @@ describe("the rule set", () => {
     const added = rules.filter((rule) => rule.since === release.version);
     expect(added.filter((rule) => rule["not-needed-when"] === undefined).map((rule) => rule.id)).toEqual([]);
   });
+
+  test("matches every GDPR Article 30 rule to Regulation (EU) 2026/2835 from 18 January 2027", () => {
+    expect(sources.find((source) => source.cite === "Regulation (EU) 2016/679")?.title).toContain("Regulation (EU) 2026/2835");
+    expect(sources.find((source) => source.cite === "Regulation (EU) 2026/2835")?.url).toBe(
+      "https://eur-lex.europa.eu/eli/reg/2026/2835/oj",
+    );
+    const article30Rules = rules.filter((rule) => rule.source.some((citation) => citation.startsWith("Regulation (EU) 2016/679 Article 30")));
+    expect(article30Rules.map((rule) => rule.id)).toEqual(["privacy.data-changes", "privacy.processing-record"]);
+    for (const rule of article30Rules) {
+      expect(rule.source).toContain("Regulation (EU) 2026/2835 Article 1(2)");
+      expect(rule["applies-from"]?.some((entry) => entry.startsWith("2018-05-25"))).toBeTrue();
+      expect(rule["applies-from"]?.some((entry) => entry.startsWith("2027-01-18 "))).toBeTrue();
+      expect(rule.statement).toContain("18 January 2027");
+      expect(rule.statement).toContain("1,000");
+      expect(rule.statement).toMatch(/high[- ]risk/);
+      expect(rule.statement).toContain("data protection officer");
+    }
+  });
+
+  test("covers per-data retention periods and truthful provider and place claims beyond web.privacy-text", () => {
+    const retention = rules.find((rule) => rule.id === "privacy.retention-periods");
+    expect(retention).toMatchObject({
+      level: "advisory",
+      "applies-when": "always",
+      "decided-by": "agent",
+      "applies-from": ["2018-05-25"],
+    });
+    expect(retention?.source).toEqual([
+      "Regulation (EU) 2016/679 Article 13(2)(a)",
+      "Regulation (EU) 2016/679 Article 14(2)(a)",
+    ]);
+    expect(retention?.statement).toContain("criteria");
+
+    const truthful = rules.find((rule) => rule.id === "privacy.true-providers-and-places");
+    expect(truthful).toMatchObject({
+      level: "advisory",
+      "applies-when": "always",
+      "decided-by": "agent",
+      "applies-from": ["2018-05-25"],
+    });
+    expect(truthful?.source).toEqual([
+      "Regulation (EU) 2016/679 Article 5(1)(a)",
+      "Regulation (EU) 2016/679 Article 13(1)",
+      "Regulation (EU) 2016/679 Article 14(1)",
+    ]);
+  });
 });
 
 describe("ai-eng rules explain web.contrast-minimum", () => {

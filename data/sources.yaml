@@ -58,8 +58,12 @@
   url: https://www.rfc-editor.org/rfc/rfc9116
 - cite: Regulation (EU) 2016/679
   version: 2016/679
-  title: General Data Protection Regulation
+  title: General Data Protection Regulation, as amended by Regulation (EU) 2026/2835
   url: https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- cite: Regulation (EU) 2026/2835
+  version: 2026/2835
+  title: Amendments for small mid-cap enterprises, which replace Article 30(5) of the GDPR from 18 January 2027
+  url: https://eur-lex.europa.eu/eli/reg/2026/2835/oj
 - cite: Regulation (EU) 2024/1689
   version: 2024/1689
   title: Artificial Intelligence Act, as amended by Regulation (EU) 2026/1744

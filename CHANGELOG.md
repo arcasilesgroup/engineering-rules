@@ -3,6 +3,20 @@
 Generated from the rule records with `bun run changelog`. What each kind of change does to the
 version is in the README, under Versions.
 
+## 1.5.0
+
+### New advisory rules (2)
+
+- `privacy.retention-periods`: A privacy text says how long each kind of personal data is kept, or the criteria that set that period.
+- `privacy.true-providers-and-places`: What a privacy text says about providers, their contracts and the places data goes is true of the running system.
+
+### Changed
+
+- `privacy.processing-record` and `privacy.data-changes` say what holds from 18 January 2027, when
+  Regulation (EU) 2026/2835 replaces GDPR Article 30(5): an organisation under 1,000 people needs the
+  record only for a use likely to be high risk, or a core activity that needs a data protection
+  officer, and only for that use. Until then the exemption stops at 250 people and rarely applies.
+
 ## 1.4.0
 
 ### New advisory rules (12)
