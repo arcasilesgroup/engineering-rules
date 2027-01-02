@@ -570,7 +570,7 @@
   owner: security
 
 - id: quality.test-first
-  statement: A change to tested code adds or changes a test; a fault is reproduced first, its repair's test fails without it and its commit names the report.
+  statement: A change to tested code adds or changes a test; a repair reproduces its fault first, its test fails without it and its commit names the report.
   level: advisory
   since: 1.0.0
   source:
