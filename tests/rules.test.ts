@@ -164,8 +164,10 @@ describe("the rule set", () => {
 
   test("gives each kind of project its delivery rules, and holds a release on four", () => {
     const delivery = rules.filter((rule) => rule.kinds !== undefined);
-    const idsFor = (kind: "website" | "package") => delivery.filter((rule) => rule.kinds?.includes(kind)).map((rule) => rule.id);
+    const idsFor = (kind: "website" | "app" | "package" | "tool") => delivery.filter((rule) => rule.kinds?.includes(kind)).map((rule) => rule.id);
     expect(idsFor("package")).toHaveLength(14);
+    expect(idsFor("app")).toEqual(idsFor("package"));
+    expect(idsFor("tool")).toEqual(idsFor("package"));
     expect(idsFor("website")).toEqual(idsFor("package").filter((id) => id !== "release.files-never-replaced"));
     expect(delivery.filter((rule) => rule.level !== "advisory")).toEqual([]);
     expect(delivery.filter((rule) => rule["holds-release"]).map((rule) => rule.id)).toEqual([

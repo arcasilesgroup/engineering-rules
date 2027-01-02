@@ -1743,12 +1743,12 @@
   since: 1.6.0
   source:
     - "house rule: a fault must name the build it came from"
-  decided-by: command
+  decided-by: agent
   kinds: [website, app, package, tool]
   applies-when: always
   not-needed-when: never
   checked-by: null
-  unchecked-because: Planned for ai-eng check run, which no published release has yet.
+  unchecked-because: Planned for ai-eng check run to read the version; whether it is the project's own stays with review.
   fixes-by-itself: null
   owner: release
 
@@ -1773,7 +1773,7 @@
   since: 1.6.0
   source:
     - "house rule: people must know what changed before they take it"
-  decided-by: command
+  decided-by: agent
   kinds: [website, app, package, tool]
   holds-release: true
   applies-when: always
