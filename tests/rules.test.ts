@@ -162,6 +162,22 @@ describe("the rule set", () => {
     }
   });
 
+  test("gives each kind of project its delivery rules, and holds a release on four", () => {
+    const delivery = rules.filter((rule) => rule.kinds !== undefined);
+    const idsFor = (kind: "website" | "app" | "package" | "tool") => delivery.filter((rule) => rule.kinds?.includes(kind)).map((rule) => rule.id);
+    expect(idsFor("package")).toHaveLength(14);
+    expect(idsFor("app")).toEqual(idsFor("package"));
+    expect(idsFor("tool")).toEqual(idsFor("package"));
+    expect(idsFor("website")).toEqual(idsFor("package").filter((id) => id !== "release.files-never-replaced"));
+    expect(delivery.filter((rule) => rule.level !== "advisory")).toEqual([]);
+    expect(delivery.filter((rule) => rule["holds-release"]).map((rule) => rule.id)).toEqual([
+      "release.notes",
+      "release.tested-commit",
+      "release.way-back",
+      "release.live-check",
+    ]);
+  });
+
   test("covers per-data retention periods and truthful provider and place claims beyond web.privacy-text", () => {
     const retention = rules.find((rule) => rule.id === "privacy.retention-periods");
     expect(retention).toMatchObject({
@@ -219,6 +235,10 @@ describe("a record that breaks the contract is refused", () => {
   if (sound === undefined || planned === undefined) throw new Error("the rule set has no blocking rule or no planned one");
   const law = rules.find((rule) => rule.source.some((citation) => /^(Delegated )?Regulation \(EU\) |^Directive \(EU\) /.test(citation)));
   if (law === undefined) throw new Error("the rule set has no law rule");
+  const held = rules.find((rule) => rule["holds-release"]);
+  if (held === undefined) throw new Error("the rule set holds no release");
+  const { kinds: _kinds, ...heldWithoutKinds } = held;
+  const { "decided-by": _heldDecider, ...heldWithoutDecider } = held;
   const iso = rules.find(citesIsoControl);
   if (iso === undefined) throw new Error("the rule set has no ISO rule");
   const lssi = rules.find((rule) => rule.source.some((citation) => citation.startsWith("LSSI ")));
@@ -246,6 +266,9 @@ describe("a record that breaks the contract is refused", () => {
     ["an ISO rule with no decision maker", isoWithoutDecider],
     ["an LSSI rule with no decision maker", lssiWithoutDecider],
     ["an LSSI rule with no dates", lssiWithoutDates],
+    ["a release hold with no kinds", heldWithoutKinds],
+    ["a delivery rule with no decision maker", heldWithoutDecider],
+    ["an unknown kind of project", { ...held, kinds: ["service"] }],
   ])("%s", (_name, rule) => {
     expect(schemaProblems({ ...release, rules: [rule] })).not.toEqual([]);
   });

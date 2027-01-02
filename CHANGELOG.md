@@ -3,6 +3,31 @@
 Generated from the rule records with `bun run changelog`. What each kind of change does to the
 version is in the README, under Versions.
 
+## 1.6.0
+
+### New advisory rules (11)
+
+- `release.own-version`: A project numbers each release with its own version, not that of the code it is built on.
+- `release.commit-form`: Every commit on the main branch follows one written form.
+- `release.notes`: A release publishes written notes, with one for each change people notice.
+- `release.tested-commit`: A release is tested, then released from the same commit.
+- `release.files-never-replaced`: A published file is never replaced; a repair is published as a new version.
+- `release.way-back`: A release has a written way back to the version before, tried once, with the data where there is any.
+- `release.live-check`: Right after each release, a check proves that what people get works.
+- `quality.urgent-fault`: A fault is urgent only when it stops a person, touches security or privacy, or holds a release.
+- `quality.flaky-tests`: A test that fails sometimes has a named owner, and no retry hides its failure.
+- `build.check-time`: Checks have a time limit, cancel older runs and run once per change; a private project names its monthly GitHub ceiling.
+- `supply-chain.package-wait`: A new version of a package waits three days before the project takes it.
+
+### Changed
+
+- `quality.test-first` also says that a fault is reproduced first, that its repair brings a test that
+  fails without it, and that its commit names the report.
+- `release.vulnerability-disclosure` also asks for one named place to report any fault.
+- `supply-chain.ci-hardening` says that the pin is a commit hash.
+- Each of the three, and each new rule, names in `kinds` the projects it covers and in
+  `decided-by` whether a command can check it. Four new rules carry `holds-release`.
+
 ## 1.5.0
 
 ### New advisory rules (2)

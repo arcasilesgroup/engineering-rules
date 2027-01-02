@@ -78,12 +78,23 @@
           "pattern": "^(always|(project|language|iac|cloud|forge|ci)\\.[a-z0-9.-]+)$"
         },
         "not-needed-when": {
-          "description": "When the rule does not apply to a site, in a few words; `never` when every site needs it.",
+          "description": "When the rule does not apply to a site or project, in a few words; `never` when every one needs it.",
           "$ref": "#/$defs/text"
         },
         "decided-by": {
-          "description": "Who can decide whether a rule that cites a law is kept: a command on facts, an agent on code and texts, or a person on facts outside the code and signatures.",
+          "description": "Who can decide whether a rule is kept: a command on facts, an agent on code and texts, or a person on facts outside the code and signatures.",
           "enum": ["command", "agent", "person"]
+        },
+        "kinds": {
+          "description": "The kinds of project a delivery rule covers.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["website", "app", "package", "tool"] }
+        },
+        "holds-release": {
+          "description": "Present when a release does not go out while the rule is not kept, unless a dated exception says so. It stops no change.",
+          "const": true
         },
         "applies-from": {
           "description": "The ISO date when a rule's legal duty starts to apply, followed by what it covers when the law sets more than one.",
@@ -110,6 +121,7 @@
           "const": true
         }
       },
+      "dependentRequired": { "kinds": ["decided-by"], "holds-release": ["kinds"] },
       "allOf": [
         {
           "if": { "properties": { "level": { "const": "blocking" } } },

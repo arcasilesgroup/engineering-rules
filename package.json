@@ -1,6 +1,6 @@
 {
   "name": "@arcasiles/engineering-rules",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "The Arcasiles Engineering Rules as data: each rule with its source, its level and the command that checks it",
   "license": "Apache-2.0 AND CC-BY-4.0",
   "type": "module",

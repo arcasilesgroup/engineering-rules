@@ -22,6 +22,8 @@ export interface Rule {
   readonly "not-needed-when"?: string;
   readonly "decided-by"?: "command" | "agent" | "person";
   readonly "applies-from"?: readonly string[];
+  readonly kinds?: readonly ("website" | "app" | "package" | "tool")[];
+  readonly "holds-release"?: true;
   readonly "checked-by": string | null;
   readonly "unchecked-because"?: string;
   readonly "fixes-by-itself": string | null;
